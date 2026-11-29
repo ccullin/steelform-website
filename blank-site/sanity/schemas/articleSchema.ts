@@ -62,10 +62,10 @@ export const articleSchema = defineType({
       of: [{ type: 'reference', to: { type: 'industry' } }],
     }),
     defineField({
-      name: 'equipmentTypes',
+      name: 'machineBrands',
       title: 'Equipment Types',
       type: 'array',
-      of: [{ type: 'reference', to: { type: 'equipmentType' } }],
+      of: [{ type: 'reference', to: { type: 'machineBrand' } }],
     }),
   ],
 })

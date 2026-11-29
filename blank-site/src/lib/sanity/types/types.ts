@@ -41,7 +41,7 @@ export interface ProjectType {
   gallery?: HeroImageType[]
   solutions?: SolutionType[]
   industries?: IndustryType[]
-  equipmentTypes?: EquipmentType[]
+  machineBrands?: machineBrand[]
   publishDate?: string
 }
 
@@ -87,7 +87,7 @@ export interface IndustryType {
   slug: SlugType
 }
 
-export interface EquipmentType {
+export interface machineBrand {
   _id: string
   title: string
   slug: SlugType

@@ -133,11 +133,11 @@ export default async function ProjectPage({
       )} */}
 
       {/* Equipment Types Section */}
-      {/* {project.equipmentTypes && project.equipmentTypes.length > 0 && (
+      {/* {project.machineBrands && project.machineBrands.length > 0 && (
         <section className="mb-12">
           <h2 className="text-2xl font-bold mb-6">Equipment Used</h2>
           <div className="flex flex-wrap gap-2">
-            {project.equipmentTypes.map((equipment: Types.EquipmentType) => (
+            {project.machineBrands.map((equipment: Types.machineBrand) => (
               <Link 
                 key={equipment._id} 
                 href={`/equipment-types/${equipment.slug.current}`}

@@ -11,7 +11,7 @@ export const getArticleBySlug = async (slug: string) => {
       mainContent,
       solutions,
       industries,
-      equipmentTypes
+      machineBrands
     }
   `
 

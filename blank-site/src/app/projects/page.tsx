@@ -32,7 +32,7 @@ export default async function ProjectsLandingPage() {
       <section className="bg-steelform-primary text-steelform-light text-center py-2">
         <WideContainer>
           <h1 className="text-3xl font-bold mb-6 text-white">Completed Jobs for Reference</h1>
-          <p>Explore our latest projects and see how we\'ve helped customers.</p>
+          <p>{"Explore our latest projects and see how we've helped customers."}</p>
         </WideContainer>
       </section>
 

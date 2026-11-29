@@ -26,6 +26,11 @@ export const projectSchema = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
+      name: 'sourceMessageId',
+      type: 'string',
+      hidden: true, // used by Agent to record processed emails
+    }),
+    defineField({
       name: 'heroImage',
       title: 'Hero Image',
       type: 'imageWithAlt',
@@ -67,10 +72,10 @@ export const projectSchema = defineType({
       of: [{ type: 'reference', to: { type: 'industry' } }],
     }),
     defineField({
-      name: 'equipmentTypes',
+      name: 'machineBrands',
       title: 'Equipment Types',
       type: 'array',
-      of: [{ type: 'reference', to: { type: 'equipmentType' } }],
+      of: [{ type: 'reference', to: { type: 'machineBrand' } }],
     }),
   ],
 })

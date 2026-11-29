@@ -15,9 +15,9 @@ export { getIndustryBySlug } from './industriesQuery'
 export { getProjectsByIndustry } from './industriesQuery'
 export { getArticlesByIndustry } from './industriesQuery'
 
-export { getEquipmentTypeBySlug } from './equipmentTypesQuery'
-export { getProjectsByEquipmentType } from './equipmentTypesQuery'
-export { getArticlesByEquipmentType } from './equipmentTypesQuery'
+export { getmachineBrandBySlug } from './machineBrandsQuery'
+export { getProjectsBymachineBrand } from './machineBrandsQuery'
+export { getArticlesBymachineBrand } from './machineBrandsQuery'
 
 export { getGlobalSettings } from './globalSettingsQuery'
 

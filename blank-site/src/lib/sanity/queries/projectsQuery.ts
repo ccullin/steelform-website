@@ -23,7 +23,7 @@ export const getProjectBySlug = async (slug: string) => {
       },
 
       industries,
-      equipmentTypes
+      machineBrands
     }
   `
 

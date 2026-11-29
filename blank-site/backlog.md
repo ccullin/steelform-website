@@ -1,12 +1,16 @@
 - [x] Breadcrumb Component
 - [x] CTA Component
 - [x] Vercel dependency fix
-- [ ] Theme & Style Standardisation
+- [x] Theme & Style Standardisation
 - [ ] Contact Form Submission
 - [ ] Portable Text
 - [ ] Equipment Types
 - [ ] Industries
-
+- [ ] steelform-agent
+      AI workflows
+      Photo analysis
+      Social generation
+      Publishing
 
 If the goal is more RFQs from Google over the next 12 months, my highest priority would be:
 

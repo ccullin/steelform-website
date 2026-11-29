@@ -1,13 +1,13 @@
 import { defineField, defineType } from 'sanity'
 
-export const equipmentTypeSchema = defineType({
-  name: 'equipmentType',
-  title: 'Equipment Type',
+export const machineBrandSchema = defineType({
+  name: 'machineBrand',
+  title: 'Machine Brand',
   type: 'document',
   fields: [
     defineField({
-      name: 'title',
-      title: 'Title',
+      name: 'brandName',
+      title: 'Brand',
       type: 'string',
       validation: (rule) => rule.required(),
     }),
@@ -19,8 +19,8 @@ export const equipmentTypeSchema = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
-      name: 'heroImage',
-      title: 'Hero Image',
+      name: 'logo',
+      title: 'Logo',
       type: 'imageWithAlt',
       validation: (rule) => rule.required(),
     }),

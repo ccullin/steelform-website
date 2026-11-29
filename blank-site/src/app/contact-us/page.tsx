@@ -2,6 +2,7 @@ import ContactForm from '@/components/ContactForm'
 import { getContactUsPageData } from '@/lib/sanity/queries/contactUsPageQuery'
 import Image from 'next/image'
 import Breadcrumb from '@/components/Breadcrumb'
+import WideContainer from '@/components/layout/WideContainer'
 
 export default async function ContactUsPage() {
   const { page, globalSettings } = await getContactUsPageData()
@@ -14,17 +15,21 @@ const googleMapsUrl = globalSettings?.businessAddress
   : null
 
   return (
-    <div className="min-h-screen bg-gray-50">
+    <>
       {/* Breadcrumb */}
-      <Breadcrumb
-        items={[
-          { label: 'Home', href: '/' },
-          { label: page.title },
-        ]}
-      />
+      <section className="bg-steelform-primary text-white text-center py-1">
+        <WideContainer>
+          <Breadcrumb
+            items={[
+              { label: 'Home', href: '/' },
+              { label: page.title },
+            ]}
+          />
+        </WideContainer>
+      </section>
 
       {/* Hero Section */}
-      {page?.heroImage && (
+      {/* {page?.heroImage && (
         <section className="relative h-64 md:h-96 overflow-hidden">
           <div className="absolute inset-0 bg-gradient-to-r from-black/50 to-transparent z-10"></div>
           <Image 
@@ -38,7 +43,7 @@ const googleMapsUrl = globalSettings?.businessAddress
             </h1>
           </div>
         </section>
-      )}
+      )} */}
 
       {/* Main Content */}
       <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
@@ -148,6 +153,6 @@ const googleMapsUrl = globalSettings?.businessAddress
           </div>
         )}
       </main>
-    </div>
+    </>
   )
 }

@@ -6,7 +6,7 @@ import { solutionSchema } from './solutionSchema'
 import { projectSchema } from './projectSchema'
 import { articleSchema } from './articleSchema'
 import { industrySchema } from './industrySchema'
-import { equipmentTypeSchema } from './equipmentTypeSchema'
+import { machineBrandSchema } from './machineBrandSchema'
 import { globalSettingsSchema } from './globalSettingsSchema'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
@@ -18,7 +18,7 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     projectSchema,
     articleSchema,
     industrySchema,
-    equipmentTypeSchema,
+    machineBrandSchema,
     globalSettingsSchema,
   ],
 }
