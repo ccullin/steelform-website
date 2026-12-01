@@ -1,8 +1,9 @@
 import Link from 'next/link'
 import Image from 'next/image'
+import { GlobalSettingsType } from '@/lib/sanity/types/globalSettingsType'
 
 interface FooterProps {
-  globalSettings?: any
+  globalSettings?: GlobalSettingsType
 }
 
 export default function Footer({ globalSettings }: FooterProps) {
@@ -140,7 +141,7 @@ export default function Footer({ globalSettings }: FooterProps) {
           <div className="flex items-center gap-4">
 
             {globalSettings?.socialLinks?.map(
-              (social: any, index: number) => (
+              (social, index: number) => (
                 <a
                   key={index}
                   href={social.url}

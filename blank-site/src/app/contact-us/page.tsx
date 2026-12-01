@@ -1,11 +1,16 @@
 import ContactForm from '@/components/ContactForm'
 import { getContactUsPageData } from '@/lib/sanity/queries/contactUsPageQuery'
-import Image from 'next/image'
 import Breadcrumb from '@/components/Breadcrumb'
 import WideContainer from '@/components/layout/WideContainer'
+import { notFound } from 'next/navigation'
 
 export default async function ContactUsPage() {
   const { page, globalSettings } = await getContactUsPageData()
+
+  // If there is no page, stop immediately (renders Next.js 404 page)
+  if (!page) {
+    notFound();
+  }
   
   // Generate Google Maps URL from business address
 const googleMapsUrl = globalSettings?.businessAddress
@@ -144,9 +149,11 @@ const googleMapsUrl = globalSettings?.businessAddress
           <div className="mt-12 bg-white rounded-lg shadow-md p-6">
             <h2 className="text-2xl font-bold mb-4">Additional Information</h2>
             <div className="prose max-w-none">
-              {page.mainContent.map((block: any, index: number) => (
+              {page.mainContent.map((block, index: number) => (
                 <p key={index} className="mb-4 text-gray-700">
-                  {block.children?.map((child: any) => child.text).join(' ')}
+                  {block._type === 'block'
+                    ? block.children?.map((child) => child.text).join(' ')
+                  : null}
                 </p>
               ))}
             </div>

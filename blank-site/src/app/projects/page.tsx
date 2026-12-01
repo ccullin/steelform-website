@@ -7,7 +7,11 @@ import Link from 'next/link'
 import Breadcrumb from '@/components/Breadcrumb'
 import WideContainer from '@/components/layout/WideContainer'
 
+// support for projects added since last build & refresh cache at revalidate interval
+export const dynamicParams = true
+export const revalidate = 86400 // 86400 = 24 hours
 
+// build static page for all projects published todate.
 export default async function ProjectsLandingPage() {
   const projects = await getProjectsForLandingPage()
 

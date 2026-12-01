@@ -26,7 +26,7 @@ export const projectSchema = defineType({
       validation: (Rule) => Rule.required(),
     }),
     defineField({
-      name: 'sourceMessageId',
+      name: 'graphMessageId', // email ID that iniated this projet creation via steelform-agent
       type: 'string',
       hidden: true, // used by Agent to record processed emails
     }),

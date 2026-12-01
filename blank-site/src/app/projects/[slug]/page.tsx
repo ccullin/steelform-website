@@ -3,12 +3,15 @@ import Image from 'next/image'
 import { urlFor } from '@/lib/sanity/image'
 import * as Types from '@/lib/sanity/types/types'
 import { notFound } from 'next/navigation'
-import Link from 'next/link'
 import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
-import ContentContainer from '@/components/layout/ContentContainer'
 import WideContainer from '@/components/layout/WideContainer'
 
+// support for projects added since last build & refresh cache at revalidate interval
+export const dynamicParams = true
+export const revalidate = 86400 // 86400 = 24 hours
+
+// build static page for all projects published todate.
 export async function generateStaticParams() {
   const slugs = await getProjectSlugs()
   

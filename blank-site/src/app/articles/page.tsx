@@ -5,9 +5,13 @@ import { urlFor } from '@/lib/sanity/image'
 import * as Types from '@/lib/sanity/types/types'
 import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
-import ContentContainer from '@/components/layout/ContentContainer'
 import WideContainer from '@/components/layout/WideContainer'
 
+// support for articles added since last build & refresh cache at revalidate interval
+export const dynamicParams = true
+export const revalidate = 86400 // 86400 = 24 hours
+
+// build static page for all articles published todate.
 export default async function ArticlesLandingPage() {
   // Fetch all articles for the landing page
   const articles = await getArticlesForLandingPage()

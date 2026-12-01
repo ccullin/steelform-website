@@ -1,4 +1,4 @@
-import { getParentSolutionSlugs, getParentSolutionBySlug, getChildSolutions, getRelatedProjectsBySolutionId, getRelatedArticlesBySolutionId } from '@/lib/sanity/queries/solutionsQuery'
+import { getParentSolutionSlugs, getParentSolutionBySlug, getChildSolutions, getRelatedArticlesBySolutionId } from '@/lib/sanity/queries/solutionsQuery'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import { urlFor } from '@/lib/sanity/image'
@@ -6,9 +6,13 @@ import Link from 'next/link'
 import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
 import * as Types from '@/lib/sanity/types/types'
-import ContentContainer from '@/components/layout/ContentContainer'
 import WideContainer from '@/components/layout/WideContainer'
 
+// support for projects & articles added since last build & refresh cache at revalidate interval
+export const dynamicParams = true
+export const revalidate = 86400 // 86400 = 24 hours
+
+// build static page for all projects & articles published todate.
 export async function generateStaticParams() {
   const parentSolutions = await getParentSolutionSlugs()
   return parentSolutions.map((parent: Types.ParentSlugType) => ({

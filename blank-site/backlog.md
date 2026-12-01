@@ -4,13 +4,16 @@
 - [x] Theme & Style Standardisation
 - [ ] Contact Form Submission
 - [ ] Portable Text
-- [ ] Equipment Types
+- [ ] Machine Brands supported
 - [ ] Industries
-- [ ] steelform-agent
-      AI workflows
-      Photo analysis
-      Social generation
-      Publishing
+- [ ] steelform-agent for projects
+- [ ] steelform-agent for socials
+- [ ] aligning naming of solutions and products
+- [ ] Cazz mentioned Contact us, not give us a call.
+- [ ] Make Products, Articles and Project pages dynamic
+- [ ] add secret to revalidat route and webhook
+
+
 
 If the goal is more RFQs from Google over the next 12 months, my highest priority would be:
 

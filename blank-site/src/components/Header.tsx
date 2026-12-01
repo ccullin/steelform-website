@@ -3,11 +3,12 @@
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
-import {Phone, Mail, Menu} from 'lucide-react';
+import { Menu } from 'lucide-react';
 import { usePathname } from "next/navigation";
+import { GlobalSettingsType } from '@/lib/sanity/types/globalSettingsType'
 
 interface HeaderProps {
-  globalSettings: any;
+  globalSettings: GlobalSettingsType;
 }
 
 export default function Header({
@@ -25,13 +26,13 @@ export default function Header({
   ];
 
   const linkedin = globalSettings?.socialLinks?.find(
-  (link: any) => link.platform === 'linkedin'
+  (link) => link.platform === 'linkedin'
   );
   const facebook = globalSettings?.socialLinks?.find(
-  (link: any) => link.platform === 'facebook'
+  (link) => link.platform === 'facebook'
   );
   const instagram = globalSettings?.socialLinks?.find(
-  (link: any) => link.platform === 'instagram'
+  (link) => link.platform === 'instagram'
   );
 
   const pathname = usePathname();
