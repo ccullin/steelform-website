@@ -7,7 +7,7 @@ export const machineBrandSchema = defineType({
   fields: [
     defineField({
       name: 'brandName',
-      title: 'Brand',
+      title: 'Brand Name',
       type: 'string',
       validation: (rule) => rule.required(),
     }),

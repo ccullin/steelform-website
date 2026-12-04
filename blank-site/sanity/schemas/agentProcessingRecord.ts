@@ -17,22 +17,10 @@ export const agentProcessingRecord = defineType({
           { title: 'Email Retrieved', value: 'emailRetrieved' },
           { title: 'LLM Complete', value: 'llmComplete' },
           { title: 'Project Created', value: 'projectCreated' },
+          { title: 'Admin Notify Complete ', value: 'adminNotifyComplete' },
         ]
       }
     }),
-    // defineField({
-    //   name: 'processingStatus',
-    //   title: 'Processing Status',
-    //   type: 'string',
-    //   options: {
-    //     list: [
-    //       { title: 'Pending', value: 'pending' },
-    //       { title: 'Running', value: 'running' },
-    //       { title: 'Completed', value: 'completed' },
-    //       { title: 'Failed', value: 'failed' },
-    //     ]
-    //   }
-    // }),
 
     // ERROR RECORDS
     defineField({
@@ -56,8 +44,10 @@ export const agentProcessingRecord = defineType({
 
     // AI QUERY RESPONSE
     defineField({
-      name: 'rawLlmResponse',
-      type: 'text'
+      name: 'llmResponse',
+      type: 'text',
+      rows: 15,
+      readOnly: true,
     }),
     defineField({
       name: "newSolution", // project is for a new type of solution, so expand the solutions
@@ -66,6 +56,11 @@ export const agentProcessingRecord = defineType({
     defineField({
       name: "newMachineBrand", // project is for a new macine Brand not serviced before.
       type: "string"
+    }),
+    defineField({
+      name: "adminNotifyRequired", // projet created in Draft and requires admin to review and publish.
+      type: "boolean",
+      readOnly: true,
     }),
         
     // TIMESTAMPS
