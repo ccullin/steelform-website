@@ -9,6 +9,7 @@ import { industrySchema } from './industrySchema'
 import { machineBrandSchema } from './machineBrandSchema'
 import { globalSettingsSchema } from './globalSettingsSchema'
 import { agentProcessingRecord } from './agentProcessingRecord'
+import { webhookSubscriptionRecord } from './webhookSubscriptionRecord'
 
 export const schema: { types: SchemaTypeDefinition[] } = {
   types: [
@@ -22,5 +23,6 @@ export const schema: { types: SchemaTypeDefinition[] } = {
     machineBrandSchema,
     globalSettingsSchema,
     agentProcessingRecord,
+    webhookSubscriptionRecord,
   ],
 }
