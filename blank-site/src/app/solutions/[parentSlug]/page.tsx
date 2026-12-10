@@ -64,11 +64,11 @@ export default async function ParentSolutionPage({
           {parentSolution.heroImage && (
             <div className="mb-8">
               <Image
-                src={urlFor(parentSolution.heroImage.image).url()}
+                src={urlFor(parentSolution.heroImage.image).width(1600).height(800).fit('crop').url()}
                 alt={parentSolution.heroImage.alt || ''}
-                className="w-full h-auto rounded-lg"
-                width={800}
-                height={450}
+                className="w-full h-[400px] md:h-[500px] object-cover rounded-lg"
+                width={1600}
+                height={800}
               />
             </div>
           )}
@@ -120,13 +120,13 @@ export default async function ParentSolutionPage({
                   className="block border rounded-lg p-4 hover:shadow-md transition-shadow"
                 >
                   {solution.heroImage && (
-                    <div className="mb-4">
+                    <div className="mb-4 relative h-48 w-full overflow-hidden rounded-lg">
                       <Image
-                        src={urlFor(solution.heroImage.image).url()}
+                        src={urlFor(solution.heroImage.image).width(600).height(400).fit('crop').url()}
                         alt={solution.heroImage.alt || solution.title}
-                        className="w-full h-auto rounded-lg object-cover"
-                        width={300}
-                        height={200}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 25vw"
                       />
                     </div>
                   )}
@@ -157,13 +157,13 @@ export default async function ParentSolutionPage({
                   className="block border rounded-lg p-4 hover:shadow-md transition-shadow"
                 >
                   {article.heroImage && (
-                    <div className="mb-4">
+                    <div className="mb-4 relative h-48 w-full overflow-hidden rounded-lg">
                       <Image
-                        src={urlFor(article.heroImage.image).url()}
+                        src={urlFor(article.heroImage.image).width(600).height(400).fit('crop').url()}
                         alt={article.heroImage.alt || article.title}
-                        className="w-full h-auto rounded-lg object-cover"
-                        width={300}
-                        height={200}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 25vw"
                       />
                     </div>
                   )}

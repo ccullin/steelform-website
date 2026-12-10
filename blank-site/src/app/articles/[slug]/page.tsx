@@ -62,11 +62,11 @@ export default async function ArticlePage({
           {article.heroImage && (
             <div className="mb-8">
               <Image
-                src={urlFor(article.heroImage.image).url()}
+                src={urlFor(article.heroImage.image).width(1600).height(800).fit('crop').url()}
                 alt={article.heroImage.alt || ''}
-                className="w-full h-auto rounded-lg"
-                width={800}
-                height={450}
+                className="w-full h-[400px] md:h-[500px] object-cover rounded-lg"
+                width={1600}
+                height={800}
               />
             </div>
           )}

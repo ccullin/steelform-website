@@ -29,11 +29,11 @@ export default async function HomePage() {
           {page.heroImage && (
             <div className="mb-8">
               <Image
-                src={urlFor(page.heroImage.image).url()}
+                src={urlFor(page.heroImage.image).width(1600).height(800).fit('crop').url()}
                 alt={page.heroImage.alt || page.title}
-                className="w-full h-auto rounded-lg"
-                width={800}
-                height={450}
+                className="w-full h-[400px] md:h-[500px] object-cover rounded-lg"
+                width={1600}
+                height={800}
               />
               <h1 className="text-4xl md:text-5xl font-bold mb-6 text-center text-white">{page.seo.title}</h1>
               <p className="text-xl text-slate-200 max-w-3xl mx-auto text-center">

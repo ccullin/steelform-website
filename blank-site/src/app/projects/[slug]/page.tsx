@@ -1,11 +1,12 @@
 import { getProjectBySlug, getProjectSlugs } from '@/lib/sanity/queries'
 import Image from 'next/image'
-import { urlFor } from '@/lib/sanity/image'
+import { urlFor, thumbnailUrl, fullUrl } from '@/lib/sanity/image'
 import * as Types from '@/lib/sanity/types/types'
 import { notFound } from 'next/navigation'
 import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
 import WideContainer from '@/components/layout/WideContainer'
+import ProjectGallery, { type GalleryItem } from '@/components/ProjectGallery'
 
 // support for projects added since last build & refresh cache at revalidate interval
 export const dynamicParams = true
@@ -38,6 +39,16 @@ export default async function ProjectPage({
     return notFound()
   }
 
+  // Build serialisable gallery items for the client-side lightbox component
+  const galleryItems: GalleryItem[] = (project.gallery || []).map(
+    (image: Types.HeroImageType, index: number) => ({
+      id: `gallery-${index}`,
+      alt: image.alt,
+      thumbSrc: thumbnailUrl(image.image),
+      fullSrc: fullUrl(image.image, 1920),
+    })
+  )
+
   return (
     <>
       {/* Breadcrumb */}
@@ -60,11 +71,11 @@ export default async function ProjectPage({
           {project.heroImage && (
             <div className="mb-8">
               <Image
-                src={urlFor(project.heroImage.image).url()}
+                src={urlFor(project.heroImage.image).width(1600).height(800).fit('crop').url()}
                 alt={project.heroImage.alt || project.title}
-                className="w-full h-auto rounded-lg"
-                width={800}
-                height={450}
+                className="w-full h-[400px] md:h-[500px] object-cover rounded-lg"
+                width={1600}
+                height={800}
               />
             </div>
           )}
@@ -79,22 +90,10 @@ export default async function ProjectPage({
 
       {/* Gallery Section */}
       <section className="bg-white text-steelform-secondary py-12">
-        {project.gallery && project.gallery.length > 0 && (
+        {galleryItems.length > 0 && (
           <WideContainer>
             <h2 className="text-2xl font-bold mb-6">Project Gallery</h2>
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              {project.gallery.map((image: Types.HeroImageType, index: number) => (
-                <div key={index} className="mb-4">
-                  <Image
-                    src={urlFor(image.image).url()}
-                    alt={image.alt || project.title}
-                    className="w-full h-auto rounded-lg object-cover"
-                    width={300}
-                    height={200}
-                  />
-                </div>
-              ))}
-            </div>
+            <ProjectGallery items={galleryItems} />
           </WideContainer>
         )}
       </section>

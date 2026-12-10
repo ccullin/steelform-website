@@ -52,13 +52,13 @@ export default async function ArticlesLandingPage() {
                 >
                   <div className="mb-4">
                     {article.heroImage && article.heroImage.image && (
-                      <div className="w-full h-auto rounded-lg object-cover">
+                      <div className="relative h-48 w-full overflow-hidden rounded-lg">
                         <Image
                           src={urlFor(article.heroImage.image).width(600).height(400).fit('crop').url()}
                           alt={article.heroImage.alt || article.title}
-                          className="w-full h-auto rounded-lg object-cover"
-                          width={300}
-                          height={200}
+                          fill
+                          className="object-cover"
+                          sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 25vw"
                         />
                       </div>
                     )}

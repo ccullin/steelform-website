@@ -31,11 +31,11 @@ export default async function WhySteelformPage() {
       {page.heroImage && (
         <div className="mb-8">
           <Image
-            src={urlFor(page.heroImage.image).url()}
+            src={urlFor(page.heroImage.image).width(1600).height(800).fit('crop').url()}
             alt={page.heroImage.alt || page.title}
-            className="w-full h-auto rounded-lg"
-            width={800}
-            height={450}
+            className="w-full h-[400px] md:h-[500px] object-cover rounded-lg"
+            width={1600}
+            height={800}
           />
         </div>
       )}

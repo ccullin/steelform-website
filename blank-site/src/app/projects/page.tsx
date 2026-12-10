@@ -53,13 +53,13 @@ export default async function ProjectsLandingPage() {
                   className="block border rounded-lg p-4 hover:shadow-md transition-shadow"
                 >
                   {project.heroImage && (
-                    <div className="mb-4">
+                    <div className="mb-4 relative h-48 w-full overflow-hidden rounded-lg">
                       <Image
-                        src={urlFor(project.heroImage.image).url()}
+                        src={urlFor(project.heroImage.image).width(600).height(400).fit('crop').url()}
                         alt={project.heroImage.alt || project.title}
-                        className="w-full h-auto rounded-lg object-cover"
-                        width={300}
-                        height={200}
+                        fill
+                        className="object-cover"
+                        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 33vw, 25vw"
                       />
                     </div>
                   )}
