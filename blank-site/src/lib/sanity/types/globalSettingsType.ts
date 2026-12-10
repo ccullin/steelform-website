@@ -7,6 +7,12 @@ export interface SocialLinkType {
   platform: 'linkedin' | 'facebook' | 'instagram' | 'youtube';
 }
 
+export interface GlobalSettingsSeoType {
+  titleSuffix?: string;
+  defaultDescription?: string;
+  defaultOgImage?: Image;
+}
+
 export interface GlobalSettingsType {
   _id: string;
   _type: 'globalSettings';
@@ -20,4 +26,5 @@ export interface GlobalSettingsType {
   logoForDarkBackground?: Image;
   faviconForLightBackground?: Image;
   faviconForDarkBackground?: Image;
+  seo?: GlobalSettingsSeoType;
 }

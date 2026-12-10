@@ -15,7 +15,12 @@ export const getGlobalSettings = async () => {
       logoForLightBackground,
       logoForDarkBackground,
       faviconForLightBackground,
-      faviconForDarkBackground
+      faviconForDarkBackground,
+      seo {
+        titleSuffix,
+        defaultDescription,
+        defaultOgImage
+      }
     }
   `
 

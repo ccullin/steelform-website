@@ -83,7 +83,38 @@ export const globalSettingsSchema = defineType({
       name: 'faviconForDarkBackground',
       title: 'Favicon (Dark Background)',
       type: 'image',
-    })
+    }),
+    {
+      name: 'seo',
+      title: 'SEO Defaults',
+      description:
+        'Site-wide metadata defaults applied to every page. Individual pages can override these with their own SEO fields.',
+      type: 'object',
+      fields: [
+        defineField({
+          name: 'titleSuffix',
+          title: 'Title Suffix',
+          description:
+            'Appended to every page title, e.g. "SteelForm Engineering". Leave blank for no suffix.',
+          type: 'string',
+        }),
+        defineField({
+          name: 'defaultDescription',
+          title: 'Default Meta Description',
+          description:
+            'Fallback meta description used when a page has none of its own. Recommended 120-160 characters.',
+          type: 'text',
+          rows: 3,
+        }),
+        defineField({
+          name: 'defaultOgImage',
+          title: 'Default Open Graph Image',
+          description:
+            'Fallback social share image (recommended 1200x630) used when a page has none of its own.',
+          type: 'image',
+        }),
+      ],
+    },
   ],
   preview: {
     prepare() {
