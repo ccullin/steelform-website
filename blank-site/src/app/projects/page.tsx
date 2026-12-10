@@ -1,4 +1,4 @@
-import { getProjectsForLandingPage } from '@/lib/sanity/queries'
+import { getProjectsForLandingPage } from '@/lib/sanity/queries/projectsQuery'
 import Image from 'next/image'
 import { urlFor } from '@/lib/sanity/image'
 import CallToAction from '@/components/CallToAction'
@@ -6,13 +6,29 @@ import * as Types from '@/lib/sanity/types/types'
 import Link from 'next/link'
 import Breadcrumb from '@/components/Breadcrumb'
 import WideContainer from '@/components/layout/WideContainer'
+import { getPageBySlug } from '@/lib/sanity/queries/pagesQuery'
+import { buildSeoWithGlobals } from '@/lib/seo'
 
 // support for projects added since last build & refresh cache at revalidate interval
 export const dynamicParams = true
 export const revalidate = 86400 // 86400 = 24 hours
 
+export async function generateMetadata() {
+  const page = await getPageBySlug('projects')
+  return buildSeoWithGlobals({
+    seoTitle: page?.seo?.title,
+    seoDescription: page?.seo?.description,
+    titleFallback: page.title,
+    descriptionFallback: page.summary,
+    // use the company level ogImage
+    // ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
+    path: `/${page.slug}`,
+  })
+}
+
 // build static page for all projects published todate.
 export default async function ProjectsLandingPage() {
+  const page = await getPageBySlug('projects')
   const projects = await getProjectsForLandingPage()
 
   return (
@@ -35,8 +51,13 @@ export default async function ProjectsLandingPage() {
       {/* Hero Section */}
       <section className="bg-steelform-primary text-steelform-light text-center py-2">
         <WideContainer>
-          <h1 className="text-3xl font-bold mb-6 text-white">Completed Jobs for Reference</h1>
-          <p>{"Explore our latest projects and see how we've helped customers."}</p>
+          <h1 className="text-3xl font-bold mb-6 text-white">
+            {page.seo.title || page.title}
+          </h1>
+          {page.summary && (
+            <p>{page.summary} || {page.seo.description}</p>
+          )}
+
         </WideContainer>
       </section>
 

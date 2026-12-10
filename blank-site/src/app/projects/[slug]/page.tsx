@@ -1,4 +1,4 @@
-import { getProjectBySlug, getProjectSlugs } from '@/lib/sanity/queries'
+import { getProjectBySlug, getProjectSlugs } from '@/lib/sanity/queries/projectsQuery'
 import Image from 'next/image'
 import { urlFor, thumbnailUrl, fullUrl } from '@/lib/sanity/image'
 import * as Types from '@/lib/sanity/types/types'
@@ -7,6 +7,7 @@ import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
 import WideContainer from '@/components/layout/WideContainer'
 import ProjectGallery, { type GalleryItem } from '@/components/ProjectGallery'
+import { buildSeoWithGlobals } from '@/lib/seo'
 
 // support for projects added since last build & refresh cache at revalidate interval
 export const dynamicParams = true
@@ -19,6 +20,24 @@ export async function generateStaticParams() {
   return slugs.map((project: {slug: string}) => ({
     slug: project.slug
   }))
+}
+
+
+export async function generateMetadata({ params }
+  : { params: Promise<{ slug: string }> }) {
+  
+  const resolvedParams = await params;
+  const projectSlug = resolvedParams.slug;
+  const page = await getProjectBySlug(projectSlug)
+
+  return buildSeoWithGlobals({
+    seoTitle: page?.seo?.title,
+    seoDescription: page?.seo?.description,
+    titleFallback: page.title,
+    descriptionFallback: page.summary,
+    ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
+    path: '/projects/' + projectSlug,
+  })
 }
 
 export default async function ProjectPage({

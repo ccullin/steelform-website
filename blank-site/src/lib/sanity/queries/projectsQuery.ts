@@ -6,6 +6,7 @@ export const getProjectBySlug = async (slug: string) => {
       _id,
       title,
       slug,
+      seo,
       heroImage,
       gallery,
       summary,

@@ -12,9 +12,21 @@ export const globalSettingsSchema = defineType({
       validation: (rule) => rule.required(),
     }),
     defineField({
+      name: 'siteUrl',
+      title: 'Site URL',
+      description:
+        'Canonical base URL for the website without a trailing slash, e.g. https://www.steelformengineering.com.au',
+      type: 'url',
+      validation: (rule) =>
+        rule.required().uri({
+          scheme: ['http', 'https'],
+        }),
+    }),    
+    defineField({
       name: 'phoneNumber',
       title: 'Phone Number',
       type: 'string',
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'emailAddress',
@@ -25,11 +37,13 @@ export const globalSettingsSchema = defineType({
       name: 'businessAddress',
       title: 'Business Address',
       type: 'text',
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'ABN',
       title: 'Australian Business Number (ABN)',
       type: 'string',
+      validation: (rule) => rule.required(),
     }),
     defineField({
       name: 'socialLinks',
@@ -105,12 +119,13 @@ export const globalSettingsSchema = defineType({
             'Fallback meta description used when a page has none of its own. Recommended 120-160 characters.',
           type: 'text',
           rows: 3,
+          validation: (rule) => rule.max(150),
         }),
         defineField({
-          name: 'defaultOgImage',
-          title: 'Default Open Graph Image',
+          name: 'siteOgImage',
+          title: 'Site Open Graph Image',
           description:
-            'Fallback social share image (recommended 1200x630) used when a page has none of its own.',
+            'Social share image (recommended 1200x630) for homepage and used when a page has none of its own.',
           type: 'image',
         }),
       ],

@@ -8,6 +8,8 @@ import Footer from "@/components/Footer";
 import { getGlobalSettings } from "@/lib/sanity/queries/globalSettingsQuery";
 import { urlFor } from "@/lib/sanity/image";
 
+import type { GlobalSettingsType } from "@/lib/sanity/types/globalSettingsType";
+
 const geistSans = Geist({
   variable: "--font-geist-sans",
   subsets: ["latin"],
@@ -18,69 +20,85 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-// Hardcoded fallbacks used when the Sanity global settings (or a specific SEO
-// field) are not yet populated. These keep every page fully described even on
-// a fresh/empty CMS, and can be overridden in Studio under Global Settings → SEO Defaults.
-const DEFAULTS = {
-  titleSuffix: "SteelForm Engineering",
-  description:
-    "Steel fabrication, repairs and engineering solutions for mining, quarrying and industrial clients across Australia.",
-  ogImage: "/branding/steelform-brand.jpg",
-};
+interface GlobalSettings {
+  businessName?: string | null;
+  siteUrl?: string | null;
+  seo?: {
+    titleSuffix?: string | null;
+    defaultDescription?: string | null;
+    defaultOgImage?: unknown;
+  } | null;
+}
+
+async function fetchGlobalSettingsSafe(): Promise<GlobalSettings | undefined> {
+  try {
+    return (await getGlobalSettings()) as GlobalSettings | undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+function resolveMetadataBase(siteUrl?: string | null): URL | undefined {
+  const candidate = siteUrl?.trim() || process.env.NEXT_PUBLIC_SITE_URL?.trim();
+  if (!candidate) return undefined;
+  try {
+    return new URL(candidate);
+  } catch {
+    return undefined;
+  }
+}
 
 /**
- * Build the site-wide metadata defaults from Sanity global settings.
- * Returns a `Metadata` object with a title template (so child pages can supply
- * just their own title), plus default description, Open Graph and Twitter tags.
+ * Build site-wide metadata defaults from Sanity Global Settings.
  */
 async function buildRootMetadata(): Promise<Metadata> {
-  const settings = await getGlobalSettings();
+  const settings = await fetchGlobalSettingsSafe();
 
-  const titleSuffix =
-    settings?.seo?.titleSuffix || DEFAULTS.titleSuffix;
-  const description =
-    settings?.seo?.defaultDescription || DEFAULTS.description;
+  const titleSuffix = settings?.seo?.titleSuffix?.trim() || undefined;
+  const description = settings?.seo?.defaultDescription?.trim() || undefined;
+  const siteName = settings?.businessName?.trim() || titleSuffix;
+  const metadataBase = resolveMetadataBase(settings?.siteUrl);
 
-  // Prefer the CMS-configured OG image, falling back to a static brand asset.
-  let ogImage: { url: string; width?: number; height?: number } | undefined;
+  let ogImage: { url: string; width: number; height: number } | undefined;
   if (settings?.seo?.defaultOgImage) {
-    ogImage = {
-      url: urlFor(settings.seo.defaultOgImage)
+    try {
+      const url = urlFor(settings.seo.defaultOgImage)
         .width(1200)
         .height(630)
         .fit("crop")
         .auto("format")
-        .url(),
-      width: 1200,
-      height: 630,
-    };
-  } else {
-    ogImage = { url: DEFAULTS.ogImage, width: 1200, height: 630 };
+        .url();
+      if (url) {
+        ogImage = { url, width: 1200, height: 630 };
+      }
+    } catch {
+      ogImage = undefined;
+    }
   }
 
-  const siteName = settings?.businessName || titleSuffix;
-
   return {
-    metadataBase: new URL(process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.steelformengineering.com.au"),
-    // `%s` is replaced by each page's own title. Pages that don't set a title
-    // fall back to the suffix alone (the homepage).
-    title: {
-      default: titleSuffix,
-      template: `%s | ${titleSuffix}`,
-    },
-    description,
+    ...(metadataBase ? { metadataBase } : {}),
+    ...(titleSuffix
+      ? {
+          title: {
+            default: titleSuffix,
+            template: `%s | ${titleSuffix}`,
+          },
+        }
+      : {}),
+    ...(description ? { description } : {}),
     openGraph: {
       type: "website",
-      siteName,
-      title: titleSuffix,
-      description,
-      images: ogImage ? [ogImage] : undefined,
+      ...(siteName ? { siteName } : {}),
+      ...(titleSuffix ? { title: titleSuffix } : {}),
+      ...(description ? { description } : {}),
+      ...(ogImage ? { images: [ogImage] } : {}),
     },
     twitter: {
       card: "summary_large_image",
-      title: titleSuffix,
-      description,
-      images: ogImage ? [ogImage] : undefined,
+      ...(titleSuffix ? { title: titleSuffix } : {}),
+      ...(description ? { description } : {}),
+      ...(ogImage ? { images: [ogImage] } : {}),
     },
   };
 }
@@ -94,7 +112,7 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const globalSettings = await getGlobalSettings();
+  const globalSettings = await fetchGlobalSettingsSafe();
 
   return (
     <html
@@ -102,12 +120,12 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
-        <Header globalSettings={globalSettings} />
+        <Header globalSettings={globalSettings as GlobalSettingsType} />
 
         <main className="flex-1">
           {children}
         </main>
-        <Footer globalSettings={globalSettings} />
+        <Footer globalSettings={globalSettings as GlobalSettingsType} />
       </body>
     </html>
   );

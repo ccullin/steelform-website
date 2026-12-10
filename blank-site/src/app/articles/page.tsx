@@ -1,4 +1,5 @@
-import { getArticlesForLandingPage } from '@/lib/sanity/queries'
+import { getArticlesForLandingPage } from '@/lib/sanity/queries/articlesQuery'
+import { getPageBySlug } from '@/lib/sanity/queries/pagesQuery'
 import Link from 'next/link'
 import Image from 'next/image'
 import { urlFor } from '@/lib/sanity/image'
@@ -7,13 +8,29 @@ import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
 import WideContainer from '@/components/layout/WideContainer'
 
+import { buildSeoWithGlobals } from '@/lib/seo'
+
 // support for articles added since last build & refresh cache at revalidate interval
 export const dynamicParams = true
 export const revalidate = 86400 // 86400 = 24 hours
 
+// general metadata for the page, inserted by Next.js into the <head> of the page
+export async function generateMetadata() {
+  const page = await getPageBySlug('articles')
+  return buildSeoWithGlobals({
+    seoTitle: page?.seo?.title,
+    seoDescription: page?.seo?.description,
+    titleFallback: page.title,
+    descriptionFallback: page.summary,
+    // use the company level ogImage
+    // ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
+    path: `/${page.slug}`,
+  })
+}
+
 // build static page for all articles published todate.
 export default async function ArticlesLandingPage() {
-  // Fetch all articles for the landing page
+  const page = await getPageBySlug('articles')
   const articles = await getArticlesForLandingPage()
   
   return (
@@ -24,7 +41,7 @@ export default async function ArticlesLandingPage() {
           <Breadcrumb
             items={[
               { label: 'Home', href: '/' },
-              { label: 'artciles'},
+              { label: 'articles', href: '/articles' },
             ]}
           />
         </WideContainer>
@@ -33,8 +50,13 @@ export default async function ArticlesLandingPage() {
       {/* Hero Section */}
       <section className="bg-steelform-primary text-steelform-light text-center py-2">
         <WideContainer>
-          <h1 className="text-3xl font-bold mb-6 text-white">Industry and steel fabrication related articles.</h1>
-          <p>You can find equipment, industry, solution and product related articles from the main menu</p>
+          <h1 className="text-3xl font-bold mb-6 text-white">
+            {page.seo.title || page.title}</h1>
+          
+          {page.summary && (
+            <p>{page.summary}</p>
+          )}
+
         </WideContainer>
       </section>
       

@@ -17,10 +17,11 @@ export interface GlobalSettingsType {
   _id: string;
   _type: 'globalSettings';
   businessName: string;
-  phoneNumber?: string;
-  emailAddress?: string;
-  businessAddress?: string;
-  ABN?: string;
+  siteUrl: string;
+  phoneNumber: string;
+  emailAddress: string;
+  businessAddress: string;
+  ABN: string;
   socialLinks?: SocialLinkType[];
   logoForLightBackground?: Image;
   logoForDarkBackground?: Image;

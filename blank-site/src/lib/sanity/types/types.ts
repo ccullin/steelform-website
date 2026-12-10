@@ -43,6 +43,10 @@ export interface ProjectType {
   industries?: IndustryType[]
   machineBrands?: machineBrand[]
   publishDate?: string
+  seo?: {
+    title?: string
+    description?: string
+  }
 }
 
 export interface ArticleType {
@@ -53,6 +57,10 @@ export interface ArticleType {
   heroImage?: HeroImageType
   publishDate?: string
   mainContent?: PortableTextBlockType[]
+  seo?: {
+    title?: string
+    description?: string
+  }
 }
 
 export interface SolutionType {

@@ -1,4 +1,5 @@
-import { getPageBySlug } from '@/lib/sanity/queries'
+import { getPageBySlug } from '@/lib/sanity/queries/pagesQuery'
+import { buildSeoWithGlobals } from '@/lib/seo'
 import Image from 'next/image'
 import { urlFor } from '@/lib/sanity/image'
 import * as Types from '@/lib/sanity/types/types'
@@ -6,6 +7,20 @@ import { notFound } from 'next/navigation'
 import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
 import ContentContainer from '@/components/layout/ContentContainer'
+
+// general metadata for the page, inserted by Next.js into the <head> of the page
+export async function generateMetadata() {
+  const page = await getPageBySlug('why-steelform')
+  return buildSeoWithGlobals({
+    seoTitle: page?.seo?.title,
+    seoDescription: page?.seo?.description,
+    titleFallback: page.title,
+    descriptionFallback: page.summary,
+    // use the company level ogImage
+    // ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
+    path: `/${page.slug}`,
+  })
+}
 
 export default async function WhySteelformPage() {
   // Fetch the page by slug
@@ -57,7 +72,7 @@ export default async function WhySteelformPage() {
                 <div key={index} className="my-8">
                   <Image
                     src={urlFor(block.image?.asset?._ref || '').url()}
-                    alt={page.seo.title || page.title}
+                    alt={page.alt.text}
                     className="w-full h-auto rounded-lg"
                     width={800}
                     height={450}
@@ -81,13 +96,6 @@ export default async function WhySteelformPage() {
       {/* Call To Action */}
       <CallToAction variant="why-steelform" />
 
-      {/* SEO Metadata */}
-      {page.seo && (
-        <div className="mt-8">
-          {page.seo.title && <title>{page.seo.title}</title>}
-          {page.seo.description && <meta name="description" content={page.seo.description} />}
-        </div>
-      )}
     </ContentContainer>
   )
 }

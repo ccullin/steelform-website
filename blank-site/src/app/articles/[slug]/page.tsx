@@ -1,4 +1,4 @@
-import { getArticleBySlug, getArticleSlugs } from '@/lib/sanity/queries'
+import { getArticleBySlug, getArticleSlugs } from '@/lib/sanity/queries/articlesQuery'
 import Image from 'next/image'
 import { urlFor } from '@/lib/sanity/image'
 import * as Types from '@/lib/sanity/types/types'
@@ -7,6 +7,7 @@ import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
 import ContentContainer from '@/components/layout/ContentContainer'
 import WideContainer from '@/components/layout/WideContainer'
+import { buildSeoWithGlobals } from '@/lib/seo'
 
 // support for articles added since last build & refresh cache at revalidate interval
 export const dynamicParams = true
@@ -18,6 +19,24 @@ export async function generateStaticParams() {
   
   return slugs.map((article: {slug: string}) => ({
     slug: article.slug  }))
+}
+
+// generate metadata for the page, inserted by Next.js into the <head> of the page
+export async function generateMetadata({ params }
+  : { params: Promise<{ slug: string }> }) {
+  
+  const resolvedParams = await params;
+  const articleSlug = resolvedParams.slug;
+  const page = await getArticleBySlug(articleSlug)
+
+  return buildSeoWithGlobals({
+    seoTitle: page?.seo?.title,
+    seoDescription: page?.seo.description,
+    titleFallback: page.title,
+    descriptionFallback: page.summary,
+    ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
+    path: '/articles/' + articleSlug,
+  })
 }
 
 
@@ -41,6 +60,7 @@ export default async function ArticlePage({
 
   return (
     <>
+
       {/* Breadcrumb */}
       <section className="bg-steelform-primary text-white text-center py-1">
         <WideContainer>
@@ -110,13 +130,6 @@ export default async function ArticlePage({
         </WideContainer>
       </section>
 
-      {/* SEO Metadata */}
-      {/* {article.seo && (
-        <div className="mt-8">
-          {article.seo.title && <title>{article.seo.title}</title>}
-          {article.seo.description && <meta name="description" content={article.seo.description} />}
-        </div>
-      )} */}
     </>
   )
 }

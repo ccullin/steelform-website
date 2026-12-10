@@ -6,6 +6,7 @@
 [ ] steelform-agent for socials
 [ ] aligning naming of solutions and products
 [ ] Cazz mentioned Contact us, not give us a call.
+[ ] home page includes all projects - need to limit to 3 and add dates.
 
 # GO LIVE
 

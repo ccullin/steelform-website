@@ -3,6 +3,23 @@ import { getContactUsPageData } from '@/lib/sanity/queries/contactUsPageQuery'
 import Breadcrumb from '@/components/Breadcrumb'
 import WideContainer from '@/components/layout/WideContainer'
 import { notFound } from 'next/navigation'
+import { getPageBySlug } from '@/lib/sanity/queries/pagesQuery'
+import { buildSeoWithGlobals } from '@/lib/seo'
+import { urlFor } from '@/lib/sanity/image'
+
+// general metadata for the page, inserted by Next.js into the <head> of the page
+export async function generateMetadata() {
+  const page = await getPageBySlug('contact-us')
+  return buildSeoWithGlobals({
+    seoTitle: page?.seo?.title,
+    seoDescription: page?.seo?.description,
+    titleFallback: page.title,
+    descriptionFallback: page.summary,
+    // use the company level ogImage
+    // ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
+    path: `/${page.slug}`,
+  })
+}
 
 export default async function ContactUsPage() {
   const { page, globalSettings } = await getContactUsPageData()

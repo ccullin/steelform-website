@@ -1,10 +1,27 @@
-import { getPageBySlug, getParentSolutions, getProjectsForLandingPage } from '@/lib/sanity/queries'
+import { getPageBySlug } from '@/lib/sanity/queries/pagesQuery'
+import { getParentSolutions } from '@/lib/sanity/queries/solutionsQuery'
+import { getProjectsForLandingPage } from '@/lib/sanity/queries/projectsQuery'
 import Image from 'next/image'
 import { urlFor } from '@/lib/sanity/image'
 import * as Types from '@/lib/sanity/types/types'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import Container from '@/components/layout/Container'
+import { buildSeoWithGlobals } from '@/lib/seo'
+
+// general metadata for the page, inserted by Next.js into the <head> of the page
+export async function generateMetadata() {
+  const page = await getPageBySlug('home')
+  return buildSeoWithGlobals({
+    seoTitle: page?.seo.title,
+    seoDescription: page?.seo.description,
+    titleFallback: page.title,
+    descriptionFallback: page.summary,
+    // ogImage: not needed for homepage as it will use the default ogImage from global settings
+    path: '/',
+    skipTemplateOnFallback: true,
+  })
+}
 
 export default async function HomePage() {
   // Fetch homepage content
@@ -35,7 +52,7 @@ export default async function HomePage() {
                 width={1600}
                 height={800}
               />
-              <h1 className="text-4xl md:text-5xl font-bold mb-6 text-center text-white">{page.seo.title}</h1>
+              <h1 className="text-4xl md:text-5xl font-bold mb-6 text-center text-white">{page.title}</h1>
               <p className="text-xl text-slate-200 max-w-3xl mx-auto text-center">
                 {whySteelform.summary}
               </p>
@@ -182,13 +199,6 @@ export default async function HomePage() {
         </Container>
       </section>
 
-      {/* SEO Metadata */}
-      {page.seo && (
-        <div className="mt-8">
-          {page.seo.title && <title>{page.seo.title}</title>}
-          {page.seo.description && <meta name="description" content={page.seo.description} />}
-        </div>
-        )}
     </div>
   )
 }

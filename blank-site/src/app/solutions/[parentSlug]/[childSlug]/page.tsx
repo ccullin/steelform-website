@@ -1,5 +1,11 @@
-import { getChildSolutionWithParent, getRelatedProjectsBySolutionId, getRelatedArticlesBySolutionId, getAllChildSolutionsWithParent } from '@/lib/sanity/queries/solutionsQuery'
+import {
+  getChildSolutionWithParent,
+  getRelatedProjectsBySolutionId,
+  getRelatedArticlesBySolutionId,
+  getAllChildSolutionsWithParent
+} from '@/lib/sanity/queries/solutionsQuery'
 
+import {buildSeoWithGlobals } from '@/lib/seo'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import { urlFor } from '@/lib/sanity/image'
@@ -23,6 +29,30 @@ export async function generateStaticParams() {
     parentSlug: child.parent.slug.current,
     childSlug: child.slug.current,
   }))
+}
+
+// generate metadata for the page, inserted by Next.js into the <head> of the page
+export async function generateMetadata({ params }
+  : {
+    params: Promise<{
+      parentSlug: string
+      childSlug: string
+    }>
+  }) {
+  
+  const resolvedParams = await params;
+  const parentSlug = resolvedParams.parentSlug;
+  const childSlug = resolvedParams.childSlug;
+  const page = await getChildSolutionWithParent(parentSlug, childSlug)
+
+  return buildSeoWithGlobals({
+    seoTitle: page?.seo?.title,
+    seoDescription: page?.seo?.description,
+    titleFallback: page.title,
+    descriptionFallback: page.summary,
+    ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
+    path: `/solutions/${parentSlug}/${childSlug}`,
+  })
 }
 
 export default async function ChildSolutionPage({
