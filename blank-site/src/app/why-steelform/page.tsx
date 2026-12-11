@@ -6,7 +6,8 @@ import * as Types from '@/lib/sanity/types/types'
 import { notFound } from 'next/navigation'
 import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
-import ContentContainer from '@/components/layout/ContentContainer'
+import WideContainer from '@/components/layout/WideContainer'
+import { buildBreadcrumbJsonLd, JsonLd } from '@/components/json-ld'
 
 // general metadata for the page, inserted by Next.js into the <head> of the page
 export async function generateMetadata() {
@@ -31,16 +32,22 @@ export default async function WhySteelformPage() {
     return notFound()
   }
 
-  return (
-    <ContentContainer>
+  // Define breadcrumb items once and build JSON-LD from them
+  const breadcrumbItems = [
+    { label: 'Home', href: '/' },
+    { label: `${page.title}`, href: `/${page.slug}` },
+  ]
+  const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 
-      {/* Breadcrumb */}
-      <Breadcrumb
-        items={[
-          { label: 'Home', href: '/' },
-          { label: 'Why Steelform', href: '/why-steelform' },
-        ]}
-      />
+  return (
+  <>
+    {/* Breadcrumb */}
+    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
+    <section className="bg-steelform-primary text-white text-center py-1">
+      <WideContainer>
+        <Breadcrumb items={breadcrumbItems} />
+      </WideContainer>
+    </section>
 
       {/* Hero Image */}
       {page.heroImage && (
@@ -96,6 +103,6 @@ export default async function WhySteelformPage() {
       {/* Call To Action */}
       <CallToAction variant="why-steelform" />
 
-    </ContentContainer>
+    </>
   )
 }

@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { LowercaseSlugInput } from '../components/LowercaseSlugInput'
 
 export const generalPageSchema = defineType({
   name: 'page',
@@ -17,6 +18,9 @@ export const generalPageSchema = defineType({
       type: 'slug',
       options: { source: 'title' },
       validation: (rule) => rule.required(),
+      components: {
+        input: LowercaseSlugInput,
+      },
     }),
     defineField({
       name: 'heroImage',

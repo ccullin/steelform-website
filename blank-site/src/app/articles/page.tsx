@@ -7,6 +7,7 @@ import * as Types from '@/lib/sanity/types/types'
 import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
 import WideContainer from '@/components/layout/WideContainer'
+import { JsonLd, buildBreadcrumbJsonLd } from '@/components/json-ld'
 
 import { buildSeoWithGlobals } from '@/lib/seo'
 
@@ -33,19 +34,22 @@ export default async function ArticlesLandingPage() {
   const page = await getPageBySlug('articles')
   const articles = await getArticlesForLandingPage()
   
+  // Define breadcrumb items once and build JSON-LD from them
+  const breadcrumbItems = [
+    { label: 'Home', href: '/' },
+    { label: `${page.title}`, href: `/${page.slug}` },
+  ]
+  const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
+
   return (
-    <>
-      {/* Breadcrumb */}
-      <section className="bg-steelform-primary text-white text-center py-1">
-        <WideContainer>
-          <Breadcrumb
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'articles', href: '/articles' },
-            ]}
-          />
-        </WideContainer>
-      </section>
+  <>
+    {/* Breadcrumb */}
+    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
+    <section className="bg-steelform-primary text-white text-center py-1">
+      <WideContainer>
+        <Breadcrumb items={breadcrumbItems} />
+      </WideContainer>
+    </section>
 
       {/* Hero Section */}
       <section className="bg-steelform-primary text-steelform-light text-center py-2">

@@ -8,6 +8,7 @@ import CallToAction from '@/components/CallToAction'
 import WideContainer from '@/components/layout/WideContainer'
 import ProjectGallery, { type GalleryItem } from '@/components/ProjectGallery'
 import { buildSeoWithGlobals } from '@/lib/seo'
+import { buildBreadcrumbJsonLd, JsonLd } from '@/components/json-ld'
 
 // support for projects added since last build & refresh cache at revalidate interval
 export const dynamicParams = true
@@ -68,20 +69,23 @@ export default async function ProjectPage({
     })
   )
 
+  // Define breadcrumb items once and build JSON-LD from them
+  const breadcrumbItems = [
+    { label: 'Home', href: '/' },
+    { label: 'Projects', href: '/projects' },
+    { label: `${project.title}`, href: `/projects/${project.slug}` },
+  ]
+  const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
+
   return (
-    <>
-      {/* Breadcrumb */}
-      <section className="bg-steelform-primary text-white text-center py-1">
-        <WideContainer>
-          <Breadcrumb
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'Projects', href: '/projects' },
-              { label: project.title },
-            ]}
-          />
-        </WideContainer>
-      </section>
+  <>
+    {/* Breadcrumb */}
+    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
+    <section className="bg-steelform-primary text-white text-center py-1">
+      <WideContainer>
+        <Breadcrumb items={breadcrumbItems} />
+      </WideContainer>
+    </section>
 
       {/* Hero Section */}
       <section className="bg-steelform-primary text-steelform-light text-center py-2">

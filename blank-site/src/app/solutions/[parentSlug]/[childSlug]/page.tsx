@@ -2,10 +2,12 @@ import {
   getChildSolutionWithParent,
   getRelatedProjectsBySolutionId,
   getRelatedArticlesBySolutionId,
-  getAllChildSolutionsWithParent
+  getAllChildSolutionsWithParent,
+  getParentSolutionBySlug,
 } from '@/lib/sanity/queries/solutionsQuery'
 
-import {buildSeoWithGlobals } from '@/lib/seo'
+import { buildSeoWithGlobals } from '@/lib/seo'
+import { JsonLd, buildBreadcrumbJsonLd } from '@/components/json-ld'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import { urlFor } from '@/lib/sanity/image'
@@ -67,34 +69,38 @@ export default async function ChildSolutionPage({
 
   // Fetch the child solution with its parent
   const childSolution = await getChildSolutionWithParent(parentSlug, childSlug)
+  const parent = await getParentSolutionBySlug(parentSlug)
+
   
   // If no solution found, return a 404
   if (!childSolution) {
     notFound()
   }
 
+
+
   const [relatedProjects, relatedArticles] = await Promise.all([
     getRelatedProjectsBySolutionId(childSolution._id),
     getRelatedArticlesBySolutionId(childSolution._id),
   ])
 
-  return (
+  
+    // Define breadcrumb items once and build JSON-LD from them
+    const breadcrumbItems = [
+      { label: 'Home', href: '/' },
+      { label: 'Solutions', href: '/solutions' },
+      { label: `${parent.title}`, href: `/solutions/${parent.slug.current}` },
+      { label: `${childSolution.title}`, href: `/solutions/${parent.slug.current}/${childSolution.slug.current}` },
+    ]
+    const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
+  
+    return (
     <>
-      
       {/* Breadcrumb */}
+      <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
       <section className="bg-steelform-primary text-white text-center py-1">
         <WideContainer>
-          <Breadcrumb
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'Solutions', href: '/solutions' },
-              {
-                label: childSolution.parent.title,
-                href: `/solutions/${childSolution.parent.slug.current}`,
-              },
-              { label: childSolution.title },
-            ]}
-          />
+          <Breadcrumb items={breadcrumbItems} />
         </WideContainer>
       </section>
       

@@ -5,6 +5,7 @@ import "./globals.css";
 
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
+import { JsonLd, organizationSchema } from "@/components/json-ld";
 import { getGlobalSettings } from "@/lib/sanity/queries/globalSettingsQuery";
 import { urlFor } from "@/lib/sanity/image";
 
@@ -23,10 +24,12 @@ const geistMono = Geist_Mono({
 interface GlobalSettings {
   businessName?: string | null;
   siteUrl?: string | null;
+  logoForLightBackground?: unknown;
   seo?: {
     titleSuffix?: string | null;
     defaultDescription?: string | null;
     defaultOgImage?: unknown;
+    siteOgImage?: unknown;
   } | null;
 }
 
@@ -38,11 +41,25 @@ async function fetchGlobalSettingsSafe(): Promise<GlobalSettings | undefined> {
   }
 }
 
-function resolveMetadataBase(siteUrl?: string | null): URL | undefined {
+function resolveSiteOrigin(siteUrl?: string | null): string | undefined {
   const candidate = siteUrl?.trim() || process.env.NEXT_PUBLIC_SITE_URL?.trim();
   if (!candidate) return undefined;
   try {
-    return new URL(candidate);
+    return new URL(candidate).origin;
+  } catch {
+    return undefined;
+  }
+}
+
+function resolveMetadataBase(siteUrl?: string | null): URL | undefined {
+  const origin = resolveSiteOrigin(siteUrl);
+  return origin ? new URL(origin) : undefined;
+}
+
+function resolveLogoUrl(logo?: unknown): string | undefined {
+  if (!logo) return undefined;
+  try {
+    return urlFor(logo).auto("format").url() || undefined;
   } catch {
     return undefined;
   }
@@ -58,11 +75,12 @@ async function buildRootMetadata(): Promise<Metadata> {
   const description = settings?.seo?.defaultDescription?.trim() || undefined;
   const siteName = settings?.businessName?.trim() || titleSuffix;
   const metadataBase = resolveMetadataBase(settings?.siteUrl);
+  const ogImageSource = settings?.seo?.siteOgImage ?? settings?.seo?.defaultOgImage;
 
   let ogImage: { url: string; width: number; height: number } | undefined;
-  if (settings?.seo?.defaultOgImage) {
+  if (ogImageSource) {
     try {
-      const url = urlFor(settings.seo.defaultOgImage)
+      const url = urlFor(ogImageSource)
         .width(1200)
         .height(630)
         .fit("crop")
@@ -113,6 +131,14 @@ export default async function RootLayout({
   children: React.ReactNode;
 }) {
   const globalSettings = await fetchGlobalSettingsSafe();
+  const siteName =
+    globalSettings?.businessName?.trim() ||
+    globalSettings?.seo?.titleSuffix?.trim() ||
+    "Steelform Engineering";
+  const siteUrl =
+    resolveSiteOrigin(globalSettings?.siteUrl) ||
+    "https://www.steelformengineering.com.au";
+  const logoUrl = resolveLogoUrl(globalSettings?.logoForLightBackground);
 
   return (
     <html
@@ -120,11 +146,20 @@ export default async function RootLayout({
       className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
+        <JsonLd
+          data={organizationSchema({
+            siteName,
+            url: siteUrl,
+            logoUrl,
+          })}
+        />
+
         <Header globalSettings={globalSettings as GlobalSettingsType} />
 
         <main className="flex-1">
           {children}
         </main>
+
         <Footer globalSettings={globalSettings as GlobalSettingsType} />
       </body>
     </html>

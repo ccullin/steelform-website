@@ -6,6 +6,7 @@ import {
 } from '@/lib/sanity/queries/solutionsQuery'
 
 import { buildSeoWithGlobals } from '@/lib/seo'
+import { JsonLd, buildBreadcrumbJsonLd } from '@/components/json-ld'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import { urlFor } from '@/lib/sanity/image'
@@ -68,21 +69,23 @@ export default async function ParentSolutionPage({
   const childSolutions = await getChildSolutions(parentSolution._id)
   const relatedArticles = await getRelatedArticlesBySolutionId(parentSolution._id)
 
+  // Define breadcrumb items once and build JSON-LD from them
+  const breadcrumbItems = [
+    { label: 'Home', href: '/' },
+    { label: 'Solutions', href: '/solutions' },
+    { label: `${parentSolution.title}`, href: `/solutions/${parentSolution.slug}` },
+  ]
+  const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 
   return (
-    <>
-      {/* Breadcrumb */}
-      <section className="bg-steelform-primary text-white text-center py-1">
-        <WideContainer>
-          <Breadcrumb
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'Solutions', href: '/solutions' },
-              { label: parentSolution.title },
-            ]}
-          />
-        </WideContainer>
-      </section>
+  <>
+    {/* Breadcrumb */}
+    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
+    <section className="bg-steelform-primary text-white text-center py-1">
+      <WideContainer>
+        <Breadcrumb items={breadcrumbItems} />
+      </WideContainer>
+    </section>
 
       {/* Hero Section */}
       <section className="bg-steelform-primary text-steelform-light text-center py-2">

@@ -8,6 +8,7 @@ import CallToAction from '@/components/CallToAction'
 import ContentContainer from '@/components/layout/ContentContainer'
 import WideContainer from '@/components/layout/WideContainer'
 import { buildSeoWithGlobals } from '@/lib/seo'
+import { buildBreadcrumbJsonLd, JsonLd } from '@/components/json-ld'
 
 // support for articles added since last build & refresh cache at revalidate interval
 export const dynamicParams = true
@@ -58,21 +59,23 @@ export default async function ArticlePage({
     return notFound()
   }
 
-  return (
-    <>
+  // Define breadcrumb items once and build JSON-LD from them
+  const breadcrumbItems = [
+    { label: 'Home', href: '/' },
+    { label: 'Articles', href: '/articles' },
+    { label: `${article.title}`, href: `/articles/${article.slug}` },
+  ]
+  const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 
-      {/* Breadcrumb */}
-      <section className="bg-steelform-primary text-white text-center py-1">
-        <WideContainer>
-          <Breadcrumb
-            items={[
-              { label: 'Home', href: '/' },
-              { label: 'Articles', href: '/articles' },
-              { label: article.title },
-            ]}
-          />
-        </WideContainer>
-      </section>
+  return (
+  <>
+    {/* Breadcrumb */}
+    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
+    <section className="bg-steelform-primary text-white text-center py-1">
+      <WideContainer>
+        <Breadcrumb items={breadcrumbItems} />
+      </WideContainer>
+    </section>
         
 
       {/* Hero Section */}

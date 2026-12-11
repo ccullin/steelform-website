@@ -5,7 +5,7 @@ import WideContainer from '@/components/layout/WideContainer'
 import { notFound } from 'next/navigation'
 import { getPageBySlug } from '@/lib/sanity/queries/pagesQuery'
 import { buildSeoWithGlobals } from '@/lib/seo'
-import { urlFor } from '@/lib/sanity/image'
+import { buildBreadcrumbJsonLd, JsonLd } from '@/components/json-ld'
 
 // general metadata for the page, inserted by Next.js into the <head> of the page
 export async function generateMetadata() {
@@ -36,19 +36,22 @@ const googleMapsUrl = globalSettings?.businessAddress
     )}&output=embed`
   : null
 
+  // Define breadcrumb items once and build JSON-LD from them
+  const breadcrumbItems = [
+    { label: 'Home', href: '/' },
+    { label: `${page.title}`, href: `/${page.slug}` },
+  ]
+  const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
+
   return (
-    <>
-      {/* Breadcrumb */}
-      <section className="bg-steelform-primary text-white text-center py-1">
-        <WideContainer>
-          <Breadcrumb
-            items={[
-              { label: 'Home', href: '/' },
-              { label: page.title },
-            ]}
-          />
-        </WideContainer>
-      </section>
+  <>
+    {/* Breadcrumb */}
+    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
+    <section className="bg-steelform-primary text-white text-center py-1">
+      <WideContainer>
+        <Breadcrumb items={breadcrumbItems} />
+      </WideContainer>
+    </section>
 
       {/* Hero Section */}
       {/* {page?.heroImage && (

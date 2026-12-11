@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { LowercaseSlugInput } from '../components/LowercaseSlugInput'
 
 export const projectSchema = defineType({
   name: 'project',
@@ -17,6 +18,9 @@ export const projectSchema = defineType({
       type: 'slug',
       options: { source: 'title' },
       validation: (rule) => rule.required(),
+      components: {
+        input: LowercaseSlugInput,
+      },
     }),
     defineField({
       name: 'publishDate',

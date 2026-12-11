@@ -6,8 +6,9 @@ import { urlFor } from '@/lib/sanity/image'
 import * as Types from '@/lib/sanity/types/types'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
-import Container from '@/components/layout/Container'
 import { buildSeoWithGlobals } from '@/lib/seo'
+import { buildBreadcrumbJsonLd, JsonLd } from '@/components/json-ld'
+import WideContainer from '@/components/layout/WideContainer'
 
 // general metadata for the page, inserted by Next.js into the <head> of the page
 export async function generateMetadata() {
@@ -37,12 +38,27 @@ export default async function HomePage() {
   const featuredSolutions = await getParentSolutions()
   const featuredProjects = await getProjectsForLandingPage()
   
+  // Define breadcrumb items once and build JSON-LD from them
+  const breadcrumbItems = [
+    { label: 'Home', href: '/' },
+    { label: `${page.title}`, href: `/${page.slug}` },
+  ]
+  const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
+
   return (
-    <div className="min-h-screen">
+  <>
+    {/* Breadcrumb */}
+    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
+    {/* <section className="bg-steelform-primary text-white text-center py-1">
+      <WideContainer>
+        <Breadcrumb items={breadcrumbItems} />
+      </WideContainer>
+    </section> */}
+
       
       {/* Hero Section */}
-      <section className="py-20 bg-steelform-primary">
-        <Container>
+      <section className="bg-steelform-primary text-steelform-light text-center py-2">
+        <WideContainer>
           {page.heroImage && (
             <div className="mb-8">
               <Image
@@ -58,13 +74,13 @@ export default async function HomePage() {
               </p>
             </div>
           )}
-        </Container>
+        </WideContainer>
       </section>
 
       
       {/* Featured Solutions */}
-      <section className="py-20 bg-white">
-        <Container>
+      <section className="bg-white text-steelform-secondary py-12">
+        <WideContainer>
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-steelform-primary">Our Core Solutions</h2>
             <p className="text-xl text-steelform-primary max-w-3xl mx-auto text-center">
@@ -118,12 +134,12 @@ export default async function HomePage() {
               <p className="text-gray-500 text-lg">No solutions found.</p>
             </div>
           )}
-        </Container>
+        </WideContainer>
       </section>
 
       {/* Featured Projects */}
       <section className="py-20 bg-steelform-primary">
-        <Container>
+        <WideContainer>
           <div className="text-center mb-12">
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-white">Featured Projects</h2>
             <p className="text-xl text-slate-200 max-w-3xl mx-auto text-center">
@@ -178,12 +194,12 @@ export default async function HomePage() {
               <p className="text-gray-500 text-lg">No projects found.</p>
             </div>
           )}
-        </Container>
+        </WideContainer>
       </section>
 
       {/* Contact CTA */}
-      <section className="py-20 bg-white">
-        <Container>
+      <section className="bg-steelform-light text-steelform-secondary py-4">
+        <WideContainer>
           <div className="max-w-4xl mx-auto text-center">
             <h2 className="text-3xl md:text-4xl font-bold mb-4 text-steelform-primary">Ready to Start Your Project?</h2>
             <p className="text-xl mb-8 max-w-2xl mx-auto text-steelform-secondary">
@@ -196,9 +212,9 @@ export default async function HomePage() {
               Contact Us Now
             </Link>
           </div>
-        </Container>
+        </WideContainer>
       </section>
 
-    </div>
+  </>
   )
 }

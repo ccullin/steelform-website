@@ -1,6 +1,7 @@
 import { getPageBySlug } from '@/lib/sanity/queries/pagesQuery'
 import { getParentSolutions } from '@/lib/sanity/queries/solutionsQuery'
 import { buildSeoWithGlobals } from '@/lib/seo'
+import { JsonLd, buildBreadcrumbJsonLd } from '@/components/json-ld'
 import Image from 'next/image'
 import { urlFor } from '@/lib/sanity/image'
 import Link from 'next/link'
@@ -41,17 +42,20 @@ export default async function SolutionsLandingPage() {
   // Fetch parent solutions for the cards
   const parentSolutions = await getParentSolutions()
 
+  // Define breadcrumb items once and build JSON-LD from them
+  const breadcrumbItems = [
+    { label: 'Home', href: '/' },
+    { label: `${page.title}`, href: `/${page.slug}` },
+  ]
+  const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
+
   return (
-    <>
+  <>
     {/* Breadcrumb */}
+    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
     <section className="bg-steelform-primary text-white text-center py-1">
       <WideContainer>
-        <Breadcrumb
-          items={[
-            { label: 'Home', href: '/' },
-            { label: 'Solutions', href: '/solutions' },
-          ]}
-        />
+        <Breadcrumb items={breadcrumbItems} />
       </WideContainer>
     </section>
 
