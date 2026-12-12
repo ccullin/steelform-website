@@ -7,6 +7,7 @@ import {
 
 import { buildSeoWithGlobals } from '@/lib/seo'
 import { JsonLd, buildBreadcrumbJsonLd } from '@/components/json-ld'
+import { buildParentSolutionJsonLd } from '@/components/json-ld/solutions'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
 import { urlFor } from '@/lib/sanity/image'
@@ -38,7 +39,7 @@ export async function generateMetadata({ params }
 
   return buildSeoWithGlobals({
     seoTitle: page?.seo?.title,
-    seoDescription: page?.seo.description,
+    seoDescription: page?.seo?.description,
     titleFallback: page.title,
     descriptionFallback: page.summary,
     // use the company level ogImage
@@ -69,18 +70,32 @@ export default async function ParentSolutionPage({
   const childSolutions = await getChildSolutions(parentSolution._id)
   const relatedArticles = await getRelatedArticlesBySolutionId(parentSolution._id)
 
+  // Child Solution schema
+  const solutionImageUrl = parentSolution.heroImage?.image
+    ? urlFor(parentSolution.heroImage.image).width(1200).height(630).fit('crop').url()
+    : undefined
+
+  const parentSolutionJsonLd = await buildParentSolutionJsonLd({
+     parentSlug,
+     name: parentSolution.title,
+     description: parentSolution.seo?.description || parentSolution.summary,
+     image: solutionImageUrl,
+  })
+
+
   // Define breadcrumb items once and build JSON-LD from them
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
     { label: 'Solutions', href: '/solutions' },
-    { label: `${parentSolution.title}`, href: `/solutions/${parentSolution.slug}` },
+    { label: `${parentSolution.title}`, href: `/solutions/${parentSolution.slug.current}` },
   ]
   const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 
   return (
-  <>
+    <>
+      <JsonLd data={[breadcrumbJsonLd, parentSolutionJsonLd]} />
+
     {/* Breadcrumb */}
-    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
     <section className="bg-steelform-primary text-white text-center py-1">
       <WideContainer>
         <Breadcrumb items={breadcrumbItems} />

@@ -19,7 +19,7 @@ export async function generateMetadata() {
     descriptionFallback: page.summary,
     // use the company level ogImage
     // ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
-    path: `/${page.slug}`,
+    path: `/${page.slug.current}`,
   })
 }
 
@@ -35,7 +35,7 @@ export default async function WhySteelformPage() {
   // Define breadcrumb items once and build JSON-LD from them
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
-    { label: `${page.title}`, href: `/${page.slug}` },
+    { label: `${page.title}`, href: `/${page.slug.current}` },
   ]
   const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 

@@ -6,6 +6,7 @@ import { notFound } from 'next/navigation'
 import { getPageBySlug } from '@/lib/sanity/queries/pagesQuery'
 import { buildSeoWithGlobals } from '@/lib/seo'
 import { buildBreadcrumbJsonLd, JsonLd } from '@/components/json-ld'
+import { buildContactJsonLd } from '@/components/json-ld/contact-us'
 
 // general metadata for the page, inserted by Next.js into the <head> of the page
 export async function generateMetadata() {
@@ -17,7 +18,7 @@ export async function generateMetadata() {
     descriptionFallback: page.summary,
     // use the company level ogImage
     // ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
-    path: `/${page.slug}`,
+    path: `/${page.slug.current}`,
   })
 }
 
@@ -29,24 +30,33 @@ export default async function ContactUsPage() {
     notFound();
   }
   
+  const contactJsonLd = await buildContactJsonLd({
+    slug: page.slug.current,
+    phone: globalSettings?.phoneNumber,
+    email: globalSettings?.emailAddress,
+    addressText: globalSettings?.businessAddress,
+  })
+
   // Generate Google Maps URL from business address
-const googleMapsUrl = globalSettings?.businessAddress
-  ? `https://www.google.com/maps?q=${encodeURIComponent(
-      globalSettings.businessAddress
-    )}&output=embed`
-  : null
+  const googleMapsUrl = globalSettings?.businessAddress
+    ? `https://www.google.com/maps?q=${encodeURIComponent(
+        globalSettings.businessAddress
+      )}&output=embed`
+    : null
 
   // Define breadcrumb items once and build JSON-LD from them
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
-    { label: `${page.title}`, href: `/${page.slug}` },
+    { label: `${page.title}`, href: `/${page.slug.current}` },
   ]
   const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 
   return (
   <>
+    {/* page schema */}
+    <JsonLd data={[breadcrumbJsonLd, ...contactJsonLd]} />
+      
     {/* Breadcrumb */}
-    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
     <section className="bg-steelform-primary text-white text-center py-1">
       <WideContainer>
         <Breadcrumb items={breadcrumbItems} />

@@ -14,8 +14,8 @@ import WideContainer from '@/components/layout/WideContainer'
 export async function generateMetadata() {
   const page = await getPageBySlug('home')
   return buildSeoWithGlobals({
-    seoTitle: page?.seo.title,
-    seoDescription: page?.seo.description,
+    seoTitle: page?.seo?.title,
+    seoDescription: page?.seo?.description,
     titleFallback: page.title,
     descriptionFallback: page.summary,
     // ogImage: not needed for homepage as it will use the default ogImage from global settings
@@ -41,7 +41,7 @@ export default async function HomePage() {
   // Define breadcrumb items once and build JSON-LD from them
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
-    { label: `${page.title}`, href: `/${page.slug}` },
+    { label: `${page.title}`, href: `/${page.slug.current}` },
   ]
   const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 

@@ -9,6 +9,7 @@ import ContentContainer from '@/components/layout/ContentContainer'
 import WideContainer from '@/components/layout/WideContainer'
 import { buildSeoWithGlobals } from '@/lib/seo'
 import { buildBreadcrumbJsonLd, JsonLd } from '@/components/json-ld'
+import { buildArticleJsonLd } from '@/components/json-ld/article'
 
 // support for articles added since last build & refresh cache at revalidate interval
 export const dynamicParams = true
@@ -32,7 +33,7 @@ export async function generateMetadata({ params }
 
   return buildSeoWithGlobals({
     seoTitle: page?.seo?.title,
-    seoDescription: page?.seo.description,
+    seoDescription: page?.seo?.description,
     titleFallback: page.title,
     descriptionFallback: page.summary,
     ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
@@ -54,23 +55,36 @@ export default async function ArticlePage({
   // Fetch the article by slug
   const article = await getArticleBySlug(articleSlug)
 
-  // If no article found, throw notFound to show 404 page
   if (!article) {
     return notFound()
   }
+
+  // Article schema (omitting datePublished for evergreen shelf life)
+  const articleImageUrl = article.heroImage?.image
+    ? urlFor(article.heroImage.image).width(1200).height(630).fit('crop').url()
+    : undefined
+
+  const articleJsonLd = await buildArticleJsonLd({
+    slug: article.slug.current,
+    headline: article.title,
+    description: article.seo?.description || article.summary,
+    image: articleImageUrl,
+  })
 
   // Define breadcrumb items once and build JSON-LD from them
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
     { label: 'Articles', href: '/articles' },
-    { label: `${article.title}`, href: `/articles/${article.slug}` },
+    { label: `${article.title}`, href: `/articles/${article.slug.current}` },
   ]
   const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 
   return (
   <>
+    {/* page schema */}
+    <JsonLd data={[breadcrumbJsonLd, articleJsonLd]} />
+
     {/* Breadcrumb */}
-    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
     <section className="bg-steelform-primary text-white text-center py-1">
       <WideContainer>
         <Breadcrumb items={breadcrumbItems} />

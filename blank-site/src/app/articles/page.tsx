@@ -25,7 +25,7 @@ export async function generateMetadata() {
     descriptionFallback: page.summary,
     // use the company level ogImage
     // ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
-    path: `/${page.slug}`,
+    path: `/${page.slug.current}`,
   })
 }
 
@@ -37,7 +37,7 @@ export default async function ArticlesLandingPage() {
   // Define breadcrumb items once and build JSON-LD from them
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
-    { label: `${page.title}`, href: `/${page.slug}` },
+    { label: `${page.title}`, href: `/${page.slug.current}` },
   ]
   const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 
@@ -55,7 +55,7 @@ export default async function ArticlesLandingPage() {
       <section className="bg-steelform-primary text-steelform-light text-center py-2">
         <WideContainer>
           <h1 className="text-3xl font-bold mb-6 text-white">
-            {page.seo.title || page.title}</h1>
+            {page.seo?.title || page.title}</h1>
           
           {page.summary && (
             <p>{page.summary}</p>
@@ -92,11 +92,6 @@ export default async function ArticlesLandingPage() {
                       <h3 className="text-xl font-semibold mb-2">
                         {article.title}
                       </h3>
-                      {article.publishDate && (
-                        <p className="text-xl font-semibold mb-2">
-                          Published: {new Date(article.publishDate).toLocaleDateString()}
-                        </p>
-                      )}
                       {article.summary && (
                         <p className="text-gray-600">
                           {article.summary}

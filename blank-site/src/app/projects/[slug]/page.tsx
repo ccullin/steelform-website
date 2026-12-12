@@ -9,6 +9,7 @@ import WideContainer from '@/components/layout/WideContainer'
 import ProjectGallery, { type GalleryItem } from '@/components/ProjectGallery'
 import { buildSeoWithGlobals } from '@/lib/seo'
 import { buildBreadcrumbJsonLd, JsonLd } from '@/components/json-ld'
+import { buildProjectJsonLd } from '@/components/json-ld/project'
 
 // support for projects added since last build & refresh cache at revalidate interval
 export const dynamicParams = true
@@ -69,18 +70,32 @@ export default async function ProjectPage({
     })
   )
 
+// Article schema (omitting datePublished for evergreen shelf life)
+  const projectImageUrl = project.heroImage?.image
+    ? urlFor(project.heroImage.image).width(1200).height(630).fit('crop').url()
+    : undefined
+
+  const projectJsonLd = await buildProjectJsonLd({
+    slug: project.slug.current,
+    name: project.title,
+    description: project.seo?.description || project.summary,
+    image: projectImageUrl,
+  })
+
   // Define breadcrumb items once and build JSON-LD from them
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
     { label: 'Projects', href: '/projects' },
-    { label: `${project.title}`, href: `/projects/${project.slug}` },
+    { label: `${project.title}`, href: `/projects/${project.slug.current}` },
   ]
   const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 
   return (
   <>
+    {/* page schema */}
+    <JsonLd data={[breadcrumbJsonLd, projectJsonLd]} />
+      
     {/* Breadcrumb */}
-    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
     <section className="bg-steelform-primary text-white text-center py-1">
       <WideContainer>
         <Breadcrumb items={breadcrumbItems} />

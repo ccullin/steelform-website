@@ -16,6 +16,7 @@ import * as Types from '@/lib/sanity/types/types'
 import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
 import WideContainer from '@/components/layout/WideContainer'
+import { buildChildSolutionJsonLd } from '@/components/json-ld/solutions'
 
 // support for projects & articles added since last build & refresh cache at revalidate interval
 export const dynamicParams = true
@@ -77,27 +78,40 @@ export default async function ChildSolutionPage({
     notFound()
   }
 
-
-
   const [relatedProjects, relatedArticles] = await Promise.all([
     getRelatedProjectsBySolutionId(childSolution._id),
     getRelatedArticlesBySolutionId(childSolution._id),
   ])
 
+  // Child Solution schema
+  const solutionImageUrl = childSolution.heroImage?.image
+    ? urlFor(childSolution.heroImage.image).width(1200).height(630).fit('crop').url()
+    : undefined
+
+  const childSolutionJsonLd = await buildChildSolutionJsonLd({
+     parentSlug,
+     childSlug,
+     name: childSolution.title,
+     description: childSolution.seo?.description || childSolution.summary,
+     image: solutionImageUrl,
+     categoryName: parent?.title,
+  })
   
-    // Define breadcrumb items once and build JSON-LD from them
-    const breadcrumbItems = [
-      { label: 'Home', href: '/' },
-      { label: 'Solutions', href: '/solutions' },
-      { label: `${parent.title}`, href: `/solutions/${parent.slug.current}` },
-      { label: `${childSolution.title}`, href: `/solutions/${parent.slug.current}/${childSolution.slug.current}` },
-    ]
-    const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
-  
-    return (
+  // Define breadcrumb items once and build JSON-LD from them
+  const breadcrumbItems = [
+    { label: 'Home', href: '/' },
+    { label: 'Solutions', href: '/solutions' },
+    { label: `${parent.title}`, href: `/solutions/${parent.slug.current}` },
+    { label: `${childSolution.title}`, href: `/solutions/${parent.slug.current}/${childSolution.slug.current}` },
+  ]
+  const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
+
+  return (
     <>
+      {/* page schema */}
+      <JsonLd data={[breadcrumbJsonLd, childSolutionJsonLd]} />
+
       {/* Breadcrumb */}
-      <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
       <section className="bg-steelform-primary text-white text-center py-1">
         <WideContainer>
           <Breadcrumb items={breadcrumbItems} />
