@@ -7,6 +7,16 @@ const builder = createImageUrlBuilder({
 
 export const urlFor = (source: SanityImageSource) => builder.image(source)
 
+/** Social crawlers need a raster preview, including when the source is SVG. */
+export function socialImageUrl(source?: SanityImageSource | null) {
+  if (!source) return undefined
+  try {
+    return urlFor(source).width(1200).height(630).fit('crop').format('jpg').url()
+  } catch {
+    return undefined
+  }
+}
+
 /**
  * Square thumbnail URL for gallery grids. Uses the stored hotspot/crop so
  * portrait and landscape sources both produce consistent square thumbnails.

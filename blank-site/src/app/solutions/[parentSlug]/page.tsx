@@ -10,7 +10,7 @@ import { JsonLd, buildBreadcrumbJsonLd } from '@/components/json-ld'
 import { buildParentSolutionJsonLd } from '@/components/json-ld/solutions'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
-import { urlFor } from '@/lib/sanity/image'
+import { socialImageUrl, urlFor } from '@/lib/sanity/image'
 import Link from 'next/link'
 import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
@@ -36,6 +36,7 @@ export async function generateMetadata({ params }
   const resolvedParams = await params;
   const parentSlug = resolvedParams.parentSlug;
   const page = await getParentSolutionBySlug(parentSlug)
+  if (!page) notFound()
 
   return buildSeoWithGlobals({
     seoTitle: page?.seo?.title,
@@ -70,10 +71,7 @@ export default async function ParentSolutionPage({
   const childSolutions = await getChildSolutions(parentSolution._id)
   const relatedArticles = await getRelatedArticlesBySolutionId(parentSolution._id)
 
-  // Child Solution schema
-  const solutionImageUrl = parentSolution.heroImage?.image
-    ? urlFor(parentSolution.heroImage.image).width(1200).height(630).fit('crop').url()
-    : undefined
+  const solutionImageUrl = socialImageUrl(parentSolution.heroImage?.image)
 
   const parentSolutionJsonLd = await buildParentSolutionJsonLd({
      parentSlug,

@@ -47,7 +47,7 @@ export async function buildProjectJsonLd(
   const settings = await getGlobalSettings().catch(() => undefined);
   const normalizedSlug = input.slug.replace(/^\/+/, "");
   const resolvedProviderName =
-    input.providerName || settings?.siteName || settings?.organizationName;
+    input.providerName || settings?.businessName;
 
   return projectSchema({
     name: input.name,

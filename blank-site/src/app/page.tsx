@@ -7,12 +7,13 @@ import * as Types from '@/lib/sanity/types/types'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { buildSeoWithGlobals } from '@/lib/seo'
-import { buildBreadcrumbJsonLd, JsonLd } from '@/components/json-ld'
 import WideContainer from '@/components/layout/WideContainer'
 
 // general metadata for the page, inserted by Next.js into the <head> of the page
 export async function generateMetadata() {
   const page = await getPageBySlug('home')
+  if (!page) notFound()
+
   return buildSeoWithGlobals({
     seoTitle: page?.seo?.title,
     seoDescription: page?.seo?.description,
@@ -37,25 +38,9 @@ export default async function HomePage() {
   // Fetch featured solutions and projects
   const featuredSolutions = await getParentSolutions()
   const featuredProjects = await getProjectsForLandingPage()
-  
-  // Define breadcrumb items once and build JSON-LD from them
-  const breadcrumbItems = [
-    { label: 'Home', href: '/' },
-    { label: `${page.title}`, href: `/${page.slug.current}` },
-  ]
-  const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 
   return (
-  <>
-    {/* Breadcrumb */}
-    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
-    {/* <section className="bg-steelform-primary text-white text-center py-1">
-      <WideContainer>
-        <Breadcrumb items={breadcrumbItems} />
-      </WideContainer>
-    </section> */}
-
-      
+    <>
       {/* Hero Section */}
       <section className="bg-steelform-primary text-steelform-light text-center py-2">
         <WideContainer>

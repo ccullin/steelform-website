@@ -7,6 +7,7 @@ import { notFound } from 'next/navigation'
 import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
 import WideContainer from '@/components/layout/WideContainer'
+import ContentContainer from '@/components/layout/ContentContainer'
 import { buildBreadcrumbJsonLd, JsonLd } from '@/components/json-ld'
 
 // general metadata for the page, inserted by Next.js into the <head> of the page
@@ -40,68 +41,72 @@ export default async function WhySteelformPage() {
   const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 
   return (
-  <>
-    {/* Breadcrumb */}
-    <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
-    <section className="bg-steelform-primary text-white text-center py-1">
-      <WideContainer>
-        <Breadcrumb items={breadcrumbItems} />
-      </WideContainer>
-    </section>
+    <>
+      {/* Breadcrumb */}
+      <JsonLd data={breadcrumbJsonLd} /> {/* breadcrumb for search engines */} 
+      <section className="bg-steelform-primary text-white text-center py-1">
+        <WideContainer>
+          <Breadcrumb items={breadcrumbItems} />
+        </WideContainer>
+      </section>
 
-      {/* Hero Image */}
-      {page.heroImage && (
-        <div className="mb-8">
-          <Image
-            src={urlFor(page.heroImage.image).width(1600).height(800).fit('crop').url()}
-            alt={page.heroImage.alt || page.title}
-            className="w-full h-[400px] md:h-[500px] object-cover rounded-lg"
-            width={1600}
-            height={800}
-          />
-        </div>
-      )}
+      {/* Hero Section */}
+      <section className="bg-steelform-primary text-steelform-light text-center py-2">
+        <WideContainer>
+          <h1 className="text-3xl font-bold mb-6 text-white">{page.title}</h1>
+          {page.heroImage && (
+            <div className="mb-8">
+              <Image
+                src={urlFor(page.heroImage.image).width(1600).height(800).fit('crop').url()}
+                alt={page.heroImage.alt || page.title}
+                className="w-full h-[400px] md:h-[500px] object-cover rounded-lg"
+                width={1600}
+                height={800}
+              />
+            </div>
+          )}
+          {page.summary && (
+            <p className="text-xl text-slate-200 max-w-3xl mx-auto text-center">{page.summary}</p>
+          )}
+        </WideContainer>
+      </section>
 
-      {/* Title */}
-      <h1 className="text-3xl font-bold mb-6">{page.title}</h1>
-
-      {/* Summary */}
-      {page.summary && (
-        <p className="text-xl text-gray-600 mb-8">{page.summary}</p>
-      )}
-
-      {/* Main Content */}
+      {/* Main Content Section */}
       {page.mainContent && page.mainContent.length > 0 && (
-        <div className="prose prose-lg max-w-none mb-12">
-          {page.mainContent.map((block: Types.PortableTextBlockType, index: number) => {
-            if (block._type === 'image') {
-              return (
-                <div key={index} className="my-8">
-                  <Image
-                    src={urlFor(block.image?.asset?._ref || '').url()}
-                    alt={page.alt.text}
-                    className="w-full h-auto rounded-lg"
-                    width={800}
-                    height={450}
-                  />
+        <section className="bg-white text-steelform-secondary py-12">
+          <ContentContainer>
+            <div className="prose max-w-none">
+              {page.mainContent.map((block: Types.PortableTextBlockType) => (
+                <div key={block._key}>
+                  {block._type === 'block' && block.children?.map((child: Types.PortableTextChildType) => (
+                    <p key={child.text} className="mb-4">{child.text}</p>
+                  ))}
+                  {block._type === 'image' && block.image?.asset?._ref && (
+                    <div className="my-8">
+                      <Image
+                        src={urlFor(block.image).url()}
+                        alt={page.title}
+                        className="w-full h-auto rounded-lg"
+                        width={800}
+                        height={450}
+                      />
+                    </div>
+                  )}
                 </div>
-              )
-            }
-            
-            // For block content
-            return (
-              <p key={index} className="mb-4">
-                {block.children?.map((child: Types.PortableTextChildType, childIndex: number) => (
-                  <span key={childIndex}>{child.text}</span>
-                ))}
-              </p>
-            )
-          })}
-        </div>
+              ))}
+            </div>
+          </ContentContainer>
+        </section>
       )}
 
-      {/* Call To Action */}
-      <CallToAction variant="why-steelform" />
+      {/* Call To Action Section */}
+      <section className="bg-steelform-light text-steelform-secondary py-4">
+        <WideContainer>
+          <div className="text-center text-steelform-secondary">
+            <CallToAction variant="why-steelform" />
+          </div>
+        </WideContainer>
+      </section>
 
     </>
   )

@@ -1,6 +1,6 @@
 import { getProjectBySlug, getProjectSlugs } from '@/lib/sanity/queries/projectsQuery'
 import Image from 'next/image'
-import { urlFor, thumbnailUrl, fullUrl } from '@/lib/sanity/image'
+import { urlFor, thumbnailUrl, fullUrl, socialImageUrl } from '@/lib/sanity/image'
 import * as Types from '@/lib/sanity/types/types'
 import { notFound } from 'next/navigation'
 import Breadcrumb from '@/components/Breadcrumb'
@@ -31,13 +31,16 @@ export async function generateMetadata({ params }
   const resolvedParams = await params;
   const projectSlug = resolvedParams.slug;
   const page = await getProjectBySlug(projectSlug)
+  if (!page) notFound()
 
+  const ogImage = socialImageUrl(page.heroImage?.image)
   return buildSeoWithGlobals({
-    seoTitle: page?.seo?.title,
-    seoDescription: page?.seo?.description,
+    seoTitle: page.seo?.title,
+    seoDescription: page.seo?.description,
     titleFallback: page.title,
     descriptionFallback: page.summary,
-    ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
+    ogImage,
+    ogImageAlt: ogImage ? page.heroImage?.alt : undefined,
     path: '/projects/' + projectSlug,
   })
 }
@@ -70,10 +73,7 @@ export default async function ProjectPage({
     })
   )
 
-// Article schema (omitting datePublished for evergreen shelf life)
-  const projectImageUrl = project.heroImage?.image
-    ? urlFor(project.heroImage.image).width(1200).height(630).fit('crop').url()
-    : undefined
+  const projectImageUrl = socialImageUrl(project.heroImage?.image)
 
   const projectJsonLd = await buildProjectJsonLd({
     slug: project.slug.current,

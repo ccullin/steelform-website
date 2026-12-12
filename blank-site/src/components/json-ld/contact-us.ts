@@ -1,5 +1,5 @@
 import { getGlobalSettings } from "@/lib/sanity/queries/globalSettingsQuery";
-import { resolveUrl } from "@/lib/seo";
+import { DEFAULT_SITE_NAME, resolveSiteOrigin, resolveUrl } from "@/lib/seo";
 import type { JsonLdObject } from "@/components/json-ld";
 
 export interface ContactSchemaInput {
@@ -29,8 +29,8 @@ export function contactSchema(opts: ContactSchemaInput): JsonLdObject[] {
   const localBusiness: JsonLdObject = {
     "@context": "https://schema.org",
     "@type": "LocalBusiness",
-    name: opts.organizationName ?? "Steelform Engineering",
-    url: opts.url,
+    name: opts.organizationName ?? DEFAULT_SITE_NAME,
+    url: resolveSiteOrigin(opts.url),
   };
 
   const contactPoint: JsonLdObject = {
@@ -71,10 +71,7 @@ export async function buildContactJsonLd(
 
   return contactSchema({
     url: resolvedUrl,
-    organizationName:
-      input.organizationName ||
-      settings?.siteName ||
-      settings?.organizationName,
+    organizationName: input.organizationName || settings?.businessName,
     phone: input.phone || settings?.phoneNumber,
     email: input.email || settings?.emailAddress,
     addressText: input.addressText || settings?.businessAddress,

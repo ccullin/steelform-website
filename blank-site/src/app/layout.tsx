@@ -7,7 +7,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { JsonLd, organizationSchema } from "@/components/json-ld";
 import { getGlobalSettings } from "@/lib/sanity/queries/globalSettingsQuery";
-import { urlFor } from "@/lib/sanity/image";
+import { socialImageUrl, urlFor } from "@/lib/sanity/image";
+import { buildSeo, DEFAULT_SITE_NAME, resolveSiteOrigin, type GlobalSettingsData } from "@/lib/seo";
 
 import type { GlobalSettingsType } from "@/lib/sanity/types/globalSettingsType";
 
@@ -21,16 +22,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-interface GlobalSettings {
-  businessName?: string | null;
-  siteUrl?: string | null;
-  logoForLightBackground?: unknown;
-  seo?: {
-    titleSuffix?: string | null;
-    defaultDescription?: string | null;
-    defaultOgImage?: unknown;
-    siteOgImage?: unknown;
-  } | null;
+interface GlobalSettings extends GlobalSettingsData {
+  logoForLightBackground?: Parameters<typeof urlFor>[0];
 }
 
 async function fetchGlobalSettingsSafe(): Promise<GlobalSettings | undefined> {
@@ -41,22 +34,7 @@ async function fetchGlobalSettingsSafe(): Promise<GlobalSettings | undefined> {
   }
 }
 
-function resolveSiteOrigin(siteUrl?: string | null): string | undefined {
-  const candidate = siteUrl?.trim() || process.env.NEXT_PUBLIC_SITE_URL?.trim();
-  if (!candidate) return undefined;
-  try {
-    return new URL(candidate).origin;
-  } catch {
-    return undefined;
-  }
-}
-
-function resolveMetadataBase(siteUrl?: string | null): URL | undefined {
-  const origin = resolveSiteOrigin(siteUrl);
-  return origin ? new URL(origin) : undefined;
-}
-
-function resolveLogoUrl(logo?: unknown): string | undefined {
+function resolveLogoUrl(logo?: GlobalSettings["logoForLightBackground"]): string | undefined {
   if (!logo) return undefined;
   try {
     return urlFor(logo).auto("format").url() || undefined;
@@ -72,52 +50,26 @@ async function buildRootMetadata(): Promise<Metadata> {
   const settings = await fetchGlobalSettingsSafe();
 
   const titleSuffix = settings?.seo?.titleSuffix?.trim() || undefined;
-  const description = settings?.seo?.defaultDescription?.trim() || undefined;
-  const siteName = settings?.businessName?.trim() || titleSuffix;
-  const metadataBase = resolveMetadataBase(settings?.siteUrl);
-  const ogImageSource = settings?.seo?.siteOgImage ?? settings?.seo?.defaultOgImage;
-
-  let ogImage: { url: string; width: number; height: number } | undefined;
-  if (ogImageSource) {
-    try {
-      const url = urlFor(ogImageSource)
-        .width(1200)
-        .height(630)
-        .fit("crop")
-        .auto("format")
-        .url();
-      if (url) {
-        ogImage = { url, width: 1200, height: 630 };
-      }
-    } catch {
-      ogImage = undefined;
-    }
-  }
+  const siteName = settings?.businessName?.trim() || titleSuffix || DEFAULT_SITE_NAME;
+  const siteUrl = resolveSiteOrigin(settings?.siteUrl);
+  const { description, openGraph, twitter } = buildSeo({
+    siteName,
+    siteUrl,
+    titleFallback: titleSuffix || siteName,
+    descriptionFallback: settings?.seo?.defaultDescription,
+    ogImage: socialImageUrl(settings?.seo?.siteOgImage),
+    ogImageAlt: siteName,
+    path: "/",
+  });
 
   return {
-    ...(metadataBase ? { metadataBase } : {}),
-    ...(titleSuffix
-      ? {
-          title: {
-            default: titleSuffix,
-            template: `%s | ${titleSuffix}`,
-          },
-        }
-      : {}),
-    ...(description ? { description } : {}),
-    openGraph: {
-      type: "website",
-      ...(siteName ? { siteName } : {}),
-      ...(titleSuffix ? { title: titleSuffix } : {}),
-      ...(description ? { description } : {}),
-      ...(ogImage ? { images: [ogImage] } : {}),
-    },
-    twitter: {
-      card: "summary_large_image",
-      ...(titleSuffix ? { title: titleSuffix } : {}),
-      ...(description ? { description } : {}),
-      ...(ogImage ? { images: [ogImage] } : {}),
-    },
+    metadataBase: new URL(siteUrl),
+    title: titleSuffix
+      ? { default: titleSuffix, template: `%s | ${titleSuffix}` }
+      : siteName,
+    description,
+    openGraph,
+    twitter,
   };
 }
 
@@ -134,10 +86,8 @@ export default async function RootLayout({
   const siteName =
     globalSettings?.businessName?.trim() ||
     globalSettings?.seo?.titleSuffix?.trim() ||
-    "Steelform Engineering";
-  const siteUrl =
-    resolveSiteOrigin(globalSettings?.siteUrl) ||
-    "https://www.steelformengineering.com.au";
+    DEFAULT_SITE_NAME;
+  const siteUrl = resolveSiteOrigin(globalSettings?.siteUrl);
   const logoUrl = resolveLogoUrl(globalSettings?.logoForLightBackground);
 
   return (

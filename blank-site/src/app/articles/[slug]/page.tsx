@@ -1,6 +1,6 @@
 import { getArticleBySlug, getArticleSlugs } from '@/lib/sanity/queries/articlesQuery'
 import Image from 'next/image'
-import { urlFor } from '@/lib/sanity/image'
+import { socialImageUrl, urlFor } from '@/lib/sanity/image'
 import * as Types from '@/lib/sanity/types/types'
 import { notFound } from 'next/navigation'
 import Breadcrumb from '@/components/Breadcrumb'
@@ -30,13 +30,17 @@ export async function generateMetadata({ params }
   const resolvedParams = await params;
   const articleSlug = resolvedParams.slug;
   const page = await getArticleBySlug(articleSlug)
+  if (!page) notFound()
 
+  const ogImage = socialImageUrl(page.heroImage?.image)
   return buildSeoWithGlobals({
-    seoTitle: page?.seo?.title,
-    seoDescription: page?.seo?.description,
+    seoTitle: page.seo?.title,
+    seoDescription: page.seo?.description,
     titleFallback: page.title,
     descriptionFallback: page.summary,
-    ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
+    ogImage,
+    ogImageAlt: ogImage ? page.heroImage?.alt : undefined,
+    ogType: 'article',
     path: '/articles/' + articleSlug,
   })
 }
@@ -60,9 +64,7 @@ export default async function ArticlePage({
   }
 
   // Article schema (omitting datePublished for evergreen shelf life)
-  const articleImageUrl = article.heroImage?.image
-    ? urlFor(article.heroImage.image).width(1200).height(630).fit('crop').url()
-    : undefined
+  const articleImageUrl = socialImageUrl(article.heroImage?.image)
 
   const articleJsonLd = await buildArticleJsonLd({
     slug: article.slug.current,

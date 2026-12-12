@@ -1,8 +1,13 @@
 import type { Metadata } from "next";
 import { getGlobalSettings } from "@/lib/sanity/queries/globalSettingsQuery";
-import { urlFor } from "@/lib/sanity/image";
+import { socialImageUrl } from "@/lib/sanity/image";
 
 export const MAX_DESCRIPTION_LENGTH = 150;
+export const DEFAULT_SITE_NAME = "Steelform Engineering";
+export const DEFAULT_DESCRIPTION =
+  "Steelform Engineering provides custom steel fabrication and engineered solutions for earthmoving, mining and industrial projects in Melbourne.";
+const DEFAULT_OG_IMAGE_PATH = "/branding/og-image.png";
+const DEFAULT_SITE_ORIGIN = "https://www.steelformengineering.com.au";
 
 export interface GlobalSettingsData {
   businessName?: string | null;
@@ -10,7 +15,7 @@ export interface GlobalSettingsData {
   seo?: {
     titleSuffix?: string | null;
     defaultDescription?: string | null;
-    siteOgImage?: unknown;
+    siteOgImage?: Parameters<typeof socialImageUrl>[0];
   } | null;
 }
 
@@ -21,37 +26,46 @@ export interface SeoInput {
   descriptionFallback?: string | null;
   path: string;
   ogImage?: string | null;
+  ogImageAlt?: string | null;
+  ogType?: "website" | "article";
   siteName?: string | null;
   siteUrl?: string | null;
   /** Set true on routes like `/` where you don't want the root template suffix appended to the fallback. */
   skipTemplateOnFallback?: boolean;
 }
 
-function normalizeOrigin(url?: string | null): string {
-  return (url ?? "").trim().replace(/\/+$/, "");
+export function resolveSiteOrigin(siteUrl?: string | null): string {
+  for (const candidate of [siteUrl, process.env.NEXT_PUBLIC_SITE_URL]) {
+    if (!candidate) continue;
+    try {
+      const url = new URL(candidate.trim());
+      if (url.protocol === "https:" || url.protocol === "http:") return url.origin;
+    } catch {
+      // Fall back to the next configured origin.
+    }
+  }
+  return DEFAULT_SITE_ORIGIN;
 }
 
 export function resolveUrl(pathOrUrl: string, siteUrl?: string | null): string {
-  if (/^https?:\/\//i.test(pathOrUrl)) {
-    return pathOrUrl;
-  }
+  if (/^https?:\/\//i.test(pathOrUrl)) return pathOrUrl;
   const normalizedPath = pathOrUrl.startsWith("/") ? pathOrUrl : `/${pathOrUrl}`;
-  const origin = normalizeOrigin(siteUrl);
-  return origin ? `${origin}${normalizedPath}` : normalizedPath;
+  return `${resolveSiteOrigin(siteUrl)}${normalizedPath}`;
 }
 
 export function truncateDescription(
   value: string | null | undefined,
   max = MAX_DESCRIPTION_LENGTH
 ): string {
-  if (!value) return "";
+  if (!value || max < 1) return "";
   const trimmed = value.trim().replace(/\s+/g, " ");
   if (trimmed.length <= max) return trimmed;
 
-  const slice = trimmed.slice(0, max);
-  const lastSpace = slice.lastIndexOf(" ");
-  const cutAt = lastSpace > Math.floor(max * 0.6) ? lastSpace : max;
-  return `${trimmed.slice(0, cutAt).trimEnd()}…`;
+  // Reserve one character for the ellipsis and avoid splitting a surrogate pair.
+  const prefix = trimmed.slice(0, max - 1).replace(/[\uD800-\uDBFF]$/u, "");
+  const lastSpace = prefix.lastIndexOf(" ");
+  const text = lastSpace > Math.floor(max * 0.6) ? prefix.slice(0, lastSpace) : prefix;
+  return `${text.trimEnd()}…`;
 }
 
 export function buildSeo(input: SeoInput): Metadata {
@@ -62,16 +76,16 @@ export function buildSeo(input: SeoInput): Metadata {
     descriptionFallback,
     path,
     ogImage,
+    ogImageAlt,
+    ogType = "website",
     siteName,
     siteUrl,
     skipTemplateOnFallback = false,
   } = input;
 
-  const canonicalPath = path.startsWith("/") ? path : `/${path}`;
-  const canonicalUrl = resolveUrl(canonicalPath, siteUrl);
-  const resolvedOgImage = ogImage?.trim()
-    ? resolveUrl(ogImage.trim(), siteUrl)
-    : undefined;
+  const canonicalUrl = resolveUrl(path, siteUrl);
+  const resolvedOgImage = resolveUrl(ogImage?.trim() || DEFAULT_OG_IMAGE_PATH, siteUrl);
+  const imageAlt = ogImageAlt?.trim() || (!ogImage?.trim() ? DEFAULT_SITE_NAME : undefined);
 
   const customTitle = seoTitle?.trim();
   const effectiveTitle = customTitle || titleFallback;
@@ -84,31 +98,27 @@ export function buildSeo(input: SeoInput): Metadata {
   const description =
     truncateDescription(seoDescription) ||
     truncateDescription(descriptionFallback) ||
-    "";
-
-  const ogImages = resolvedOgImage
-    ? [{ url: resolvedOgImage, width: 1200, height: 630 }]
-    : undefined;
+    DEFAULT_DESCRIPTION;
 
   return {
     title: titleMetadata,
-    ...(description ? { description } : {}),
+    description,
     alternates: {
       canonical: canonicalUrl,
     },
     openGraph: {
-      type: "website",
+      type: ogType,
       url: canonicalUrl,
-      ...(siteName?.trim() ? { siteName: siteName.trim() } : {}),
+      siteName: siteName?.trim() || DEFAULT_SITE_NAME,
       title: effectiveTitle,
-      ...(description ? { description } : {}),
-      ...(ogImages ? { images: ogImages } : {}),
+      description,
+      images: [{ url: resolvedOgImage, width: 1200, height: 630, alt: imageAlt }],
     },
     twitter: {
       card: "summary_large_image",
       title: effectiveTitle,
-      ...(description ? { description } : {}),
-      ...(resolvedOgImage ? { images: [resolvedOgImage] } : {}),
+      description,
+      images: [{ url: resolvedOgImage, alt: imageAlt }],
     },
   };
 }
@@ -122,34 +132,21 @@ export async function buildSeoWithGlobals(input: SeoInput): Promise<Metadata> {
     settings = undefined;
   }
 
-  let globalOgImageUrl: string | undefined;
-  if (settings?.seo?.siteOgImage) {
-    try {
-      globalOgImageUrl = urlFor(settings.seo.siteOgImage)
-        .width(1200)
-        .height(630)
-        .fit("crop")
-        .auto("format")
-        .url();
-    } catch {
-      globalOgImageUrl = undefined;
-    }
-  }
+  const siteName =
+    input.siteName?.trim() ||
+    settings?.businessName?.trim() ||
+    settings?.seo?.titleSuffix?.trim() ||
+    DEFAULT_SITE_NAME;
+  const pageOgImage = input.ogImage?.trim();
 
-  const merged: SeoInput = {
+  return buildSeo({
     ...input,
     siteUrl: input.siteUrl?.trim() || settings?.siteUrl,
-    siteName:
-      input.siteName?.trim() ||
-      settings?.businessName?.trim() ||
-      settings?.seo?.titleSuffix?.trim(),
+    siteName,
     descriptionFallback:
       input.descriptionFallback?.trim() ||
       settings?.seo?.defaultDescription?.trim(),
-    ogImage:
-      input.ogImage?.trim() ||
-      globalOgImageUrl,
-  };
-
-  return buildSeo(merged);
+    ogImage: pageOgImage || socialImageUrl(settings?.seo?.siteOgImage),
+    ogImageAlt: pageOgImage ? input.ogImageAlt : siteName,
+  });
 }

@@ -41,13 +41,13 @@ function normalizeSlugSegment(slug: string): string {
   return slug.replace(/^\/+|\/+$/g, "");
 }
 
-/** OfferCatalog schema for parent solution categories (e.g., excavator-buckets). */
+/** Service schema for the fabrication service described on a parent solution page. */
 export function parentSolutionSchema(
   opts: ParentSolutionSchemaInput
 ): JsonLdObject {
   const schema: JsonLdObject = {
     "@context": "https://schema.org",
-    "@type": "OfferCatalog",
+    "@type": "Service",
     name: opts.name,
     url: opts.url,
   };
@@ -97,8 +97,7 @@ export async function buildParentSolutionJsonLd(
 ): Promise<JsonLdObject> {
   const settings = await getGlobalSettings().catch(() => undefined);
   const cleanParentSlug = normalizeSlugSegment(input.parentSlug);
-  const resolvedProviderName =
-    input.providerName || settings?.siteName || settings?.organizationName;
+  const resolvedProviderName = input.providerName || settings?.businessName;
 
   return parentSolutionSchema({
     name: input.name,
@@ -119,8 +118,7 @@ export async function buildChildSolutionJsonLd(
   const settings = await getGlobalSettings().catch(() => undefined);
   const cleanParentSlug = normalizeSlugSegment(input.parentSlug);
   const cleanChildSlug = normalizeSlugSegment(input.childSlug);
-  const resolvedProviderName =
-    input.providerName || settings?.siteName || settings?.organizationName;
+  const resolvedProviderName = input.providerName || settings?.businessName;
 
   return childSolutionSchema({
     name: input.name,
