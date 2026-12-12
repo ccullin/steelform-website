@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Roboto_Condensed } from "next/font/google";
 
 import "./globals.css";
 
@@ -7,6 +7,8 @@ import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import { JsonLd, organizationSchema } from "@/components/json-ld";
 import { getGlobalSettings } from "@/lib/sanity/queries/globalSettingsQuery";
+import { getSolutionNavigation } from "@/lib/sanity/queries/solutionsQuery";
+import { childSolutionPath, parentSolutionPath, type ParentSolutionNavLink } from "@/lib/solution-paths";
 import { socialImageUrl, urlFor } from "@/lib/sanity/image";
 import { buildSeo, DEFAULT_SITE_NAME, resolveSiteOrigin, type GlobalSettingsData } from "@/lib/seo";
 
@@ -20,6 +22,13 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const desktopNavFont = Roboto_Condensed({
+  variable: "--font-desktop-nav",
+  subsets: ["latin"],
+  weight: "500",
+  preload: false,
 });
 
 interface GlobalSettings extends GlobalSettingsData {
@@ -82,7 +91,18 @@ export default async function RootLayout({
 }: {
   children: React.ReactNode;
 }) {
-  const globalSettings = await fetchGlobalSettingsSafe();
+  const [globalSettings, parentSolutions] = await Promise.all([
+    fetchGlobalSettingsSafe(),
+    getSolutionNavigation().catch(() => []),
+  ]);
+  const solutionLinks: ParentSolutionNavLink[] = parentSolutions.map(({ title, slug, children }) => ({
+    label: title,
+    href: parentSolutionPath(slug),
+    children: children.map((child) => ({
+      label: child.title,
+      href: childSolutionPath(slug, child.slug),
+    })),
+  }));
   const siteName =
     globalSettings?.businessName?.trim() ||
     globalSettings?.seo?.titleSuffix?.trim() ||
@@ -93,7 +113,7 @@ export default async function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${desktopNavFont.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col">
         <JsonLd
@@ -104,13 +124,13 @@ export default async function RootLayout({
           })}
         />
 
-        <Header globalSettings={globalSettings as GlobalSettingsType} />
+        <Header globalSettings={globalSettings as GlobalSettingsType} solutionLinks={solutionLinks} />
 
         <main className="flex-1">
           {children}
         </main>
 
-        <Footer globalSettings={globalSettings as GlobalSettingsType} />
+        <Footer globalSettings={globalSettings as GlobalSettingsType} solutionLinks={solutionLinks} />
       </body>
     </html>
   );

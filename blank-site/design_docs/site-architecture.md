@@ -21,11 +21,11 @@ Supporting Content
 
 Primary Navigation
 
-- Solutions
+- Published parent solutions, each as a direct link (child solutions are linked from their parent page)
 - Projects
-- Knowledge
+- Articles
 - Why Steelform
-- Contact
+- Contact Us
 
 Primary CTA
 
@@ -45,8 +45,8 @@ Home Page
 
 ---
 
-/solutions/[parentSlug]
-/solutions/[parentSlug]/[childSlug]
+- `/[parentSlug]`
+- `/[parentSlug]/[childSlug]`
 
 Note:
 Route parameters are derived from Solution slug fields.
@@ -58,15 +58,10 @@ Child Solution:
 parent.slug.current + slug.current
 
 Examples:
-parent urls
-- /solutions/excavator-buckets
-- /solutions/excavator-attachements
-- /solutions/heavy-fabrication
+- Parent: `/excavator-buckets`, `/excavator-attachments`
+- Child: `/excavator-buckets/rock-bucket`
 
-child urls
-- /solutions/excavator-buckets/mud-buckets
-- /solutions/excavator-attachements/rippers
-- /solutions/heavy-fabrication/screeners
+Parent slugs share the site root with static routes, so those route names are reserved.
 
 Template:
 

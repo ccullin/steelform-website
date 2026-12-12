@@ -1,6 +1,11 @@
 import { revalidatePath } from 'next/cache'
 import { NextRequest, NextResponse } from 'next/server'
 
+function revalidateSolutionPages() {
+  revalidatePath('/[parentSlug]', 'page')
+  revalidatePath('/[parentSlug]/[childSlug]', 'page')
+}
+
 export async function POST(req: NextRequest) {
   const body = await req.json()
 
@@ -8,19 +13,18 @@ export async function POST(req: NextRequest) {
     case 'project':
       revalidatePath(`/projects/${body.slug}`)
       revalidatePath('/projects')
-      revalidatePath('/solutions/')
+      revalidateSolutionPages()
       break
 
     case 'article':
       revalidatePath(`/articles/${body.slug}`)
       revalidatePath('/articles')
-      revalidatePath('/solutions/')
-      revalidatePath('solutions')
+      revalidateSolutionPages()
       break
     
     case 'solution':
-      revalidatePath(`/colutions/${body.slug}`)
-      revalidatePath('/solutions')
+      // The root layout renders the Sanity-powered solution navigation site-wide.
+      revalidatePath('/', 'layout')
       break
     
     // case 'equipment':

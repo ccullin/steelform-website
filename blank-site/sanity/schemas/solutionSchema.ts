@@ -1,4 +1,5 @@
 import { defineField, defineType } from 'sanity'
+import { isRoutableParentSlug, isSolutionSlugSegment } from '../../src/lib/solution-paths'
 
 export const solutionSchema = defineType({
   name: 'solution',
@@ -52,7 +53,16 @@ export const solutionSchema = defineType({
       title: 'Slug',
       type: 'slug',
       options: { source: 'title' },
-      validation: (rule) => rule.required(),
+      validation: (rule) => rule.required().custom((slug, { document }) => {
+        if (!slug?.current) return true
+        if (!isSolutionSlugSegment(slug.current)) {
+          return 'Start with a lowercase letter or number and use only lowercase letters, numbers, hyphens, and underscores.'
+        }
+        if (document?.solutionType === 'parent' && !isRoutableParentSlug(slug.current)) {
+          return 'This slug is reserved for a top-level site route. Choose another slug.'
+        }
+        return true
+      }),
     }),
     defineField({
       name: 'seo',

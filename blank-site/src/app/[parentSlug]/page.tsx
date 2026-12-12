@@ -6,6 +6,7 @@ import {
 } from '@/lib/sanity/queries/solutionsQuery'
 
 import { buildSeoWithGlobals } from '@/lib/seo'
+import { childSolutionPath, parentSolutionPath } from '@/lib/solution-paths'
 import { JsonLd, buildBreadcrumbJsonLd } from '@/components/json-ld'
 import { buildParentSolutionJsonLd } from '@/components/json-ld/solutions'
 import { notFound } from 'next/navigation'
@@ -14,27 +15,24 @@ import { socialImageUrl, urlFor } from '@/lib/sanity/image'
 import Link from 'next/link'
 import Breadcrumb from '@/components/Breadcrumb'
 import CallToAction from '@/components/CallToAction'
-import * as Types from '@/lib/sanity/types/types'
+import type { ArticleType } from '@/lib/sanity/types/types'
 import WideContainer from '@/components/layout/WideContainer'
 
-// support for projects & articles added since last build & refresh cache at revalidate interval
+// Allow new parent solutions to render between builds.
 export const dynamicParams = true
-export const revalidate = 86400 // 86400 = 24 hours
+export const revalidate = 86400 // 24 hours
 
-// build static page for all projects & articles published todate.
 export async function generateStaticParams() {
   const parentSolutions = await getParentSolutionSlugs()
-  return parentSolutions.map((parent: Types.ParentSlugType) => ({
+  return parentSolutions.map((parent) => ({
     parentSlug: parent.slug.current,
   }))
 }
 
-// generate metadata for the page, inserted by Next.js into the <head> of the page
-export async function generateMetadata({ params }
-  : { params: Promise<{ parentSlug: string }> }) {
-  
-  const resolvedParams = await params;
-  const parentSlug = resolvedParams.parentSlug;
+type ParentPageProps = { params: Promise<{ parentSlug: string }> }
+
+export async function generateMetadata({ params }: ParentPageProps) {
+  const { parentSlug } = await params
   const page = await getParentSolutionBySlug(parentSlug)
   if (!page) notFound()
 
@@ -45,31 +43,19 @@ export async function generateMetadata({ params }
     descriptionFallback: page.summary,
     // use the company level ogImage
     // ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
-    path: `/solutions/${parentSlug}`,
+    path: parentSolutionPath(parentSlug),
   })
 }
 
-export default async function ParentSolutionPage({
-  params,
-}: {
-  params: Promise<{
-    parentSlug: string
-  }>
-}) {
-  const resolvedParams = await params;
-  const parentSlug = resolvedParams.parentSlug;
-  
-  // Fetch the parent solution
+export default async function ParentSolutionPage({ params }: ParentPageProps) {
+  const { parentSlug } = await params
   const parentSolution = await getParentSolutionBySlug(parentSlug)
-  
-  // If no parent solution found, trigger notFound
-  if (!parentSolution) {
-    notFound()
-  }
-  
-  // Fetch related data using the parent solution's ID
-  const childSolutions = await getChildSolutions(parentSolution._id)
-  const relatedArticles = await getRelatedArticlesBySolutionId(parentSolution._id)
+  if (!parentSolution) notFound()
+
+  const [childSolutions, relatedArticles] = await Promise.all([
+    getChildSolutions(parentSolution._id),
+    getRelatedArticlesBySolutionId(parentSolution._id),
+  ])
 
   const solutionImageUrl = socialImageUrl(parentSolution.heroImage?.image)
 
@@ -84,8 +70,7 @@ export default async function ParentSolutionPage({
   // Define breadcrumb items once and build JSON-LD from them
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
-    { label: 'Solutions', href: '/solutions' },
-    { label: `${parentSolution.title}`, href: `/solutions/${parentSolution.slug.current}` },
+    { label: parentSolution.title, href: parentSolutionPath(parentSlug) },
   ]
   const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 
@@ -114,7 +99,7 @@ export default async function ParentSolutionPage({
               />
             </div>
           )}
-          <h1 className="text-3xl font-bold mb-6">{parentSolution.seo.title}</h1>
+          <h1 className="text-3xl font-bold mb-6">{parentSolution.seo?.title || parentSolution.title}</h1>
           {parentSolution.summary && (
             <p className="text-xl text-gray-600 mb-8">{parentSolution.summary}</p>
           )}
@@ -123,7 +108,7 @@ export default async function ParentSolutionPage({
 
       {/* Main Content Section */}
       {/* <section className="bg-white text-steelform-secondary">
-        <WideContainer>    
+        <WideContainer>
           {parentSolution.mainContent && (
             <div className="prose max-w-none">
               {parentSolution.mainContent.map((block: Types.PortableTextBlockType) => (
@@ -155,10 +140,10 @@ export default async function ParentSolutionPage({
           <WideContainer>
             <h2 className="text-2xl font-bold mb-6">Products</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              {childSolutions.map((solution: Types.SolutionType) => (
-                <Link 
-                  key={solution._id} 
-                  href={`/solutions/${parentSolution.slug.current}/${solution.slug.current}`}
+              {childSolutions.map((solution) => (
+                <Link
+                  key={solution._id}
+                  href={childSolutionPath(parentSlug, solution.slug.current)}
                   className="block border rounded-lg p-4 hover:shadow-md transition-shadow"
                 >
                   {solution.heroImage && (
@@ -192,9 +177,9 @@ export default async function ParentSolutionPage({
           <WideContainer>
             <h2 className="text-2xl font-bold mb-6">Related Articles</h2>
             <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              {relatedArticles.map((article: Types.ArticleType) => (
-                <Link 
-                  key={article._id} 
+              {relatedArticles.map((article: ArticleType) => (
+                <Link
+                  key={article._id}
                   href={`/articles/${article.slug.current}`}
                   className="block border rounded-lg p-4 hover:shadow-md transition-shadow"
                 >

@@ -144,7 +144,9 @@ export default async function ProjectPage({
             {project.solutions.map((solution: Types.SolutionType) => (
               <Link 
                 key={solution._id} 
-                href={`/solutions/${solution.parent?.slug.current}/${solution.slug.current}`}
+                href={solution.parent
+                  ? `/${solution.parent.slug.current}/${solution.slug.current}`
+                  : `/${solution.slug.current}`}
                 className="inline-block bg-blue-100 text-blue-800 px-4 py-2 rounded-lg hover:bg-blue-200 transition-colors"
               >
                 {solution.title}

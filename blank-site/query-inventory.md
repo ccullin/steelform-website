@@ -70,13 +70,13 @@ Now I have a complete understanding of all the queries in the src/lib/sanity/que
 
 ## 12. getChildSolutions()
 - **Inputs**: `parentId: string`
-- **Returns**: Array of child solution documents with fields:
-  - `_id`, `title`, `slug`, `summary`
+- **Returns**: Routable children whose `parent` reference matches `parentId`, with fields:
+  - `_id`, `title`, `slug`, `heroImage`, `summary`
 - **Filename**: solutionsQuery.ts
 
 ## 13. getChildSolutionWithParent()
 - **Inputs**: `parentSlug: string`, `childSlug: string`
-- **Returns**: Child solution document with parent reference and fields:
+- **Returns**: The child with that slug under the specified parent, or `null` when the pair does not resolve. Fields:
   - `_id`, `title`, `solutionType`, `parent` (with `_id`, `title`, `slug`), `slug`, `seo`, `heroImage`, `summary`, `mainContent`
 - **Filename**: solutionsQuery.ts
 

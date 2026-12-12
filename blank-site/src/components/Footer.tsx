@@ -1,12 +1,14 @@
 import Link from 'next/link'
 import Image from 'next/image'
-import { GlobalSettingsType } from '@/lib/sanity/types/globalSettingsType'
+import type { GlobalSettingsType } from '@/lib/sanity/types/globalSettingsType'
+import type { SolutionNavLink } from '@/lib/solution-paths'
 
 interface FooterProps {
   globalSettings?: GlobalSettingsType
+  solutionLinks: SolutionNavLink[]
 }
 
-export default function Footer({ globalSettings }: FooterProps) {
+export default function Footer({ globalSettings, solutionLinks }: FooterProps) {
 
   return (
     <footer className="bg-[#22333D] text-white">
@@ -36,40 +38,24 @@ export default function Footer({ globalSettings }: FooterProps) {
           </div>
 
           {/* Column 2 - Services */}
-          <div>
-            <h3 className="text-lg font-bold mb-4">
-              Solutions
-            </h3>
+          {solutionLinks.length > 0 && (
+            <div>
+              <h3 className="text-lg font-bold mb-4">Solutions</h3>
 
-            <ul className="space-y-2 text-slate-300">
-              <li>
-                <Link
-                  href="/solutions/excavator-buckets"
-                  className="hover:text-[#F27224] transition-colors"
-                >
-                  Excavator Buckets
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  href="/solutions/excavator-attachments"
-                  className="hover:text-[#F27224] transition-colors"
-                >
-                  Excavator Attachments
-                </Link>
-              </li>
-
-              <li>
-                <Link
-                  href="/solutions/quarry-mining-recycling"
-                  className="hover:text-[#F27224] transition-colors"
-                >
-                  Screeners, Feeders & Crushers
-                </Link>
-              </li>
-            </ul>
-          </div>
+              <ul className="space-y-2 text-slate-300">
+                {solutionLinks.map(({ href, label }) => (
+                  <li key={href}>
+                    <Link
+                      href={href}
+                      className="hover:text-steelform-accent transition-colors"
+                    >
+                      {label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
 
           {/* Column 3 - Company */}
           <div>

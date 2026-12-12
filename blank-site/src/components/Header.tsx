@@ -2,27 +2,93 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
-import { useState } from 'react';
-import { Menu } from 'lucide-react';
+import { useEffect, useId, useRef, useState } from 'react';
+import { ChevronDown, Menu } from 'lucide-react';
 import { usePathname } from "next/navigation";
-import { GlobalSettingsType } from '@/lib/sanity/types/globalSettingsType'
+import type { GlobalSettingsType } from '@/lib/sanity/types/globalSettingsType';
+import type { ParentSolutionNavLink, SolutionNavLink } from '@/lib/solution-paths';
 
 interface HeaderProps {
   globalSettings: GlobalSettingsType;
+  solutionLinks: ParentSolutionNavLink[];
 }
+
+type NavigationItem = SolutionNavLink & {
+  children?: SolutionNavLink[];
+  includeChildren?: boolean;
+};
+type NavViewport = 'desktop' | 'mobile';
+
+const desktopLinkAccent = 'text-white hover:text-steelform-accent';
 
 export default function Header({
   globalSettings,
+  solutionLinks,
 }: HeaderProps) {
+  const pathname = usePathname();
+  const navigationId = useId();
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const [openDropdown, setOpenDropdown] = useState<string | null>(null);
+  const [menuPathname, setMenuPathname] = useState(pathname);
+  const dropdownRef = useRef<HTMLDivElement>(null);
+  const triggerRef = useRef<HTMLButtonElement>(null);
 
-  const navigation = [
+  // The header stays mounted across routes, including browser back/forward.
+  if (menuPathname !== pathname) {
+    setMenuPathname(pathname);
+    setIsMenuOpen(false);
+    setOpenDropdown(null);
+  }
+
+  useEffect(() => {
+    if (!openDropdown) return;
+
+    const dropdown = dropdownRef.current;
+    const trigger = triggerRef.current;
+    const desktop = window.matchMedia('(min-width: 64rem)'); // Tailwind lg
+
+    function handleOutsideClick(event: MouseEvent) {
+      if (event.target instanceof Node && !dropdown?.contains(event.target)) {
+        setOpenDropdown((current) => current === openDropdown ? null : current);
+      }
+    }
+
+    function handleEscape(event: KeyboardEvent) {
+      if (event.key !== 'Escape' || event.defaultPrevented) return;
+      if (dropdown?.contains(document.activeElement)) {
+        event.preventDefault();
+        trigger?.focus();
+      }
+      setOpenDropdown(null);
+    }
+
+    function handleBreakpointChange() {
+      setOpenDropdown(null);
+      setIsMenuOpen(false);
+    }
+
+    document.addEventListener('click', handleOutsideClick, true);
+    document.addEventListener('keydown', handleEscape);
+    desktop.addEventListener('change', handleBreakpointChange);
+    return () => {
+      document.removeEventListener('click', handleOutsideClick, true);
+      document.removeEventListener('keydown', handleEscape);
+      desktop.removeEventListener('change', handleBreakpointChange);
+    };
+  }, [openDropdown]);
+
+  function closeNavigation() {
+    setIsMenuOpen(false);
+    setOpenDropdown(null);
+  }
+
+  const navigation: NavigationItem[] = [
     { label: 'Home', href: '/' },
-    { label: 'Solutions', href: '/solutions' },
+    ...solutionLinks.map((item) => ({ ...item, includeChildren: true })),
     { label: 'Projects', href: '/projects' },
     { label: 'Articles', href: '/articles' },
-    { label: 'Why Steelform', href: '/why-steelform' },
-    { label: 'Contact Us', href: '/contact-us' },
+    { label: 'Why Us', href: '/why-steelform' },
+    { label: 'Contact', href: '/contact-us' },
   ];
 
   const linkedin = globalSettings?.socialLinks?.find(
@@ -35,8 +101,81 @@ export default function Header({
   (link) => link.platform === 'instagram'
   );
 
-  const pathname = usePathname();
-  
+  function renderNavigationItem(item: NavigationItem, viewport: NavViewport, index: number) {
+    const isMobile = viewport === 'mobile';
+    const panelId = `${navigationId}-${viewport}-${index}`;
+    const isExpanded = openDropdown === panelId;
+    const isCurrentPage = pathname === item.href;
+    const isActive = isCurrentPage || (item.includeChildren && pathname.startsWith(`${item.href}/`));
+    const children = item.children ?? [];
+    const linkStyle = isMobile
+      ? `min-w-0 flex-1 py-3 ${isActive ? 'text-steelform-light font-semibold' : 'text-white hover:text-steelform-accent'}`
+      : `whitespace-nowrap text-left uppercase ${desktopLinkAccent} focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-steelform-accent ${isActive ? 'underline' : ''}`;
+
+    return (
+      <div
+        key={item.href}
+        ref={isExpanded ? dropdownRef : null}
+        className={isMobile ? 'border-b border-slate-600' : 'relative flex shrink-0 items-center'}
+      >
+        <div className={`flex items-center ${isMobile ? 'gap-1' : 'gap-0.5'}`}>
+          <Link
+            href={item.href}
+            aria-current={isCurrentPage ? 'page' : undefined}
+            className={linkStyle}
+            onClick={closeNavigation}
+          >
+            {item.label}
+          </Link>
+          {children.length > 0 && (
+            <button
+              ref={isExpanded ? triggerRef : null}
+              type="button"
+              aria-label={`${item.label} child solutions`}
+              aria-expanded={isExpanded}
+              aria-controls={panelId}
+              onClick={() => setOpenDropdown((current) => current === panelId ? null : panelId)}
+              className={`inline-flex shrink-0 cursor-pointer items-center justify-center rounded text-white hover:text-steelform-accent focus-visible:outline-2 focus-visible:outline-steelform-accent ${
+                isMobile ? 'size-11' : 'size-8'
+              }`}
+            >
+              <ChevronDown
+                aria-hidden="true"
+                size={isMobile ? 18 : 16}
+                className={`${isExpanded ? 'rotate-180' : ''} motion-safe:transition-transform`}
+              />
+            </button>
+          )}
+        </div>
+        {children.length > 0 && (
+          <ul
+            id={panelId}
+            hidden={!isExpanded}
+            className={isMobile
+              ? 'pb-2 pl-4'
+              : 'absolute top-full left-1/2 z-20 mt-1 w-56 -translate-x-1/2 rounded-md border border-white/20 bg-steelform-primary p-1 shadow-lg'}
+          >
+            {children.map(({ href, label }) => (
+              <li key={href}>
+                <Link
+                  href={href}
+                  aria-current={pathname === href ? 'page' : undefined}
+                  className={`block rounded-sm px-3 py-3 text-sm hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-steelform-accent ${
+                    isMobile
+                      ? (pathname === href ? 'text-steelform-accent' : 'text-white hover:text-steelform-accent')
+                      : `${desktopLinkAccent} ${pathname === href ? 'underline' : ''}`
+                  }`}
+                  onClick={closeNavigation}
+                >
+                  {label}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    );
+  }
 
   return (
     <header className="w-full">
@@ -145,7 +284,7 @@ export default function Header({
           {/* Mobile Header */}
           <div className="flex lg:hidden items-center justify-between py-4">
 
-            <Link href="/">
+            <Link href="/" onClick={closeNavigation}>
               <Image
                 src="/branding/steelform-logo-light.svg"
                 alt="Steelform Engineering"
@@ -156,9 +295,14 @@ export default function Header({
             </Link>
 
             <button
+              type="button"
               className="text-[#22333D]"
-              onClick={() => setIsMenuOpen(!isMenuOpen)}
-              aria-label="Open navigation"
+              onClick={() => {
+                setOpenDropdown(null);
+                setIsMenuOpen((open) => !open);
+              }}
+              aria-expanded={isMenuOpen}
+              aria-label={isMenuOpen ? 'Close navigation' : 'Open navigation'}
             >
               <Menu size={32} />
             </button>
@@ -169,93 +313,28 @@ export default function Header({
 
       {/* Navigation */}
       <div className="bg-steelform-primary border-b border-white/20">
-        <div className="max-w-7xl mx-auto px-4 lg:px-8">
+        <div className="mx-auto max-w-7xl px-4 lg:px-8">
 
-          {/* <nav className="hidden lg:flex items-center justify-center gap-12 h-16">
-            {navigation.map((item) => {
-              const isActive = pathname === item.href;
-              
-              return (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  className={`uppercase tracking-wide font-medium transition-colors ${isActive
-                      ? "text-steelform-accent opacity-70"
-                      : "text-white hover:text-steelform-accent"
-                    }`}
-                >
-                  {item.label}
-                </Link>
-              );
-            })}
-          </nav> */}
-
-          <nav className="hidden lg:flex items-center justify-center h-16">
-
-            {navigation.map((item, index) => {
-              const isActive = pathname === item.href;
-
-              return (
-                <div
-                  key={item.href}
-                  className="
-                    flex
-                    items-center
-                    h-full
-                  "
-                >
-                  {index > 0 && (
-                    <div className="h-2/5 w-px bg-white/20 mx-6" />
-                  )}
-
-                  <Link
-                    href={item.href}
-                    className={`uppercase tracking-wide font-medium transition-colors ${
-                      isActive
-                        ? 'text-steelform-accent opacity-70'
-                        : 'text-white hover:text-steelform-accent'
-                    }`}
-                  >
-                    {item.label}
-                  </Link>
-                </div>
-              );
-            })}
-
+          <nav
+            aria-label="Primary navigation"
+            className="hidden min-h-16 flex-nowrap items-stretch gap-x-5 py-3 justify-center text-base leading-5 font-medium [font-family:var(--font-desktop-nav)] lg:flex xl:gap-x-10 xl:text-[17px]"
+          >
+            {navigation.map((item, index) => renderNavigationItem(item, 'desktop', index))}
           </nav>
 
           {/* Mobile Menu */}
           {isMenuOpen && (
-            <div className="lg:hidden py-4">
-              <div className="flex flex-col">
-                {navigation.map((item) => {
-                  const isActive = pathname === item.href;
-                
-                  return (
-                    <Link
-                      key={item.href}
-                      href={item.href}
-                      className={`py-3 border-b border-slate-600 ${isActive
-                        ? "text-steelform-light font-semibold"
-                        : "text-white hover:text-steelform-accent"
-                        }`}
-                      onClick={() => setIsMenuOpen(false)}
-                    >
-                      {item.label}
-                    </Link>
-                  );
+            <nav aria-label="Primary navigation" className="flex flex-col py-4 lg:hidden">
+              {navigation.map((item, index) => renderNavigationItem(item, 'mobile', index))}
 
-                })}
-
-                <Link
-                  href="/contact-us"
-                  className="mt-4 bg-[#F27224] text-white text-center py-3 rounded-lg"
-                  onClick={() => setIsMenuOpen(false)}
-                >
-                  Request a Quote
-                </Link>
-              </div>
-            </div>
+              <Link
+                href="/contact-us"
+                className="mt-4 bg-[#F27224] text-white text-center py-3 rounded-lg"
+                onClick={closeNavigation}
+              >
+                Request a Quote
+              </Link>
+            </nav>
           )}
 
         </div>

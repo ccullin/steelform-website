@@ -3,10 +3,10 @@ import {
   getRelatedProjectsBySolutionId,
   getRelatedArticlesBySolutionId,
   getAllChildSolutionsWithParent,
-  getParentSolutionBySlug,
 } from '@/lib/sanity/queries/solutionsQuery'
 
 import { buildSeoWithGlobals } from '@/lib/seo'
+import { childSolutionPath, parentSolutionPath } from '@/lib/solution-paths'
 import { JsonLd, buildBreadcrumbJsonLd } from '@/components/json-ld'
 import { notFound } from 'next/navigation'
 import Image from 'next/image'
@@ -18,65 +18,43 @@ import CallToAction from '@/components/CallToAction'
 import WideContainer from '@/components/layout/WideContainer'
 import { buildChildSolutionJsonLd } from '@/components/json-ld/solutions'
 
-// support for projects & articles added since last build & refresh cache at revalidate interval
+// Allow new child solutions to render between builds.
 export const dynamicParams = true
-export const revalidate = 86400 // 86400 = 24 hours
+export const revalidate = 86400 // 24 hours
 
-// build static page for all projects & articles published todate.
 export async function generateStaticParams() {
-  // Fetch all child solutions with their parent information
   const childSolutions = await getAllChildSolutionsWithParent()
-  
-  // Return array of param objects for each combination
-  return childSolutions.map((child: Types.ChildSlugType) => ({
+
+  return childSolutions.map((child) => ({
     parentSlug: child.parent.slug.current,
     childSlug: child.slug.current,
   }))
 }
 
-// generate metadata for the page, inserted by Next.js into the <head> of the page
-export async function generateMetadata({ params }
-  : {
-    params: Promise<{
-      parentSlug: string
-      childSlug: string
-    }>
-  }) {
-  
-  const resolvedParams = await params;
-  const parentSlug = resolvedParams.parentSlug;
-  const childSlug = resolvedParams.childSlug;
+type ChildPageProps = { params: Promise<{ parentSlug: string; childSlug: string }> }
+
+export async function generateMetadata({ params }: ChildPageProps) {
+  const { parentSlug, childSlug } = await params
   const page = await getChildSolutionWithParent(parentSlug, childSlug)
+  if (!page) notFound()
 
   return buildSeoWithGlobals({
-    seoTitle: page?.seo?.title,
-    seoDescription: page?.seo?.description,
+    seoTitle: page.seo?.title,
+    seoDescription: page.seo?.description,
     titleFallback: page.title,
     descriptionFallback: page.summary,
-    ogImage: page?.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
-    path: `/solutions/${parentSlug}/${childSlug}`,
+    ogImage: page.heroImage?.image ? urlFor(page.heroImage.image).width(1200).height(630).fit('crop').url() : undefined,
+    path: childSolutionPath(parentSlug, childSlug),
   })
 }
 
-export default async function ChildSolutionPage({
-  params,
-}: {
-  params: Promise<{
-    parentSlug: string
-    childSlug: string
-  }>
-}) {
+export default async function ChildSolutionPage({ params }: ChildPageProps) {
   const { parentSlug, childSlug } = await params
 
   // Fetch the child solution with its parent
   const childSolution = await getChildSolutionWithParent(parentSlug, childSlug)
-  const parent = await getParentSolutionBySlug(parentSlug)
-
-  
-  // If no solution found, return a 404
-  if (!childSolution) {
-    notFound()
-  }
+  if (!childSolution) notFound()
+  const { parent } = childSolution
 
   const [relatedProjects, relatedArticles] = await Promise.all([
     getRelatedProjectsBySolutionId(childSolution._id),
@@ -94,15 +72,14 @@ export default async function ChildSolutionPage({
      name: childSolution.title,
      description: childSolution.seo?.description || childSolution.summary,
      image: solutionImageUrl,
-     categoryName: parent?.title,
+     categoryName: parent.title,
   })
-  
+
   // Define breadcrumb items once and build JSON-LD from them
   const breadcrumbItems = [
     { label: 'Home', href: '/' },
-    { label: 'Solutions', href: '/solutions' },
-    { label: `${parent.title}`, href: `/solutions/${parent.slug.current}` },
-    { label: `${childSolution.title}`, href: `/solutions/${parent.slug.current}/${childSolution.slug.current}` },
+    { label: parent.title, href: parentSolutionPath(parentSlug) },
+    { label: childSolution.title, href: childSolutionPath(parentSlug, childSlug) },
   ]
   const breadcrumbJsonLd = await buildBreadcrumbJsonLd(breadcrumbItems)
 
@@ -117,7 +94,7 @@ export default async function ChildSolutionPage({
           <Breadcrumb items={breadcrumbItems} />
         </WideContainer>
       </section>
-      
+
       {/* Hero Section */}
       <section className="bg-steelform-primary text-steelform-light text-center py-2">
         <WideContainer>
@@ -132,13 +109,13 @@ export default async function ChildSolutionPage({
               />
             </div>
           )}
-          <h1 className="text-3xl font-bold mb-6">{childSolution.seo.title}</h1>
+          <h1 className="text-3xl font-bold mb-6">{childSolution.seo?.title || childSolution.title}</h1>
           {childSolution.summary && (
             <p className="text-xl text-gray-600 mb-8">{childSolution.summary}</p>
           )}
         </WideContainer>
       </section>
-      
+
       {/* Main Content Section */}
       {/* <section className="bg-steelform-primary text-steelform-light text-center py-2">
         <WideContainer>
@@ -166,7 +143,6 @@ export default async function ChildSolutionPage({
           )}
         </WideContainer>
       </section> */}
-        
 
       {/* Related Projects Section */}
       <section className="bg-white text-steelform-secondary py-12">
@@ -175,8 +151,8 @@ export default async function ChildSolutionPage({
             <h2 className="text-2xl font-bold mb-6">Related Projects</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {relatedProjects.map((project: Types.ProjectType) => (
-                <Link 
-                  key={project._id} 
+                <Link
+                  key={project._id}
                   href={`/projects/${project.slug.current}`}
                   className="block border rounded-lg p-4 hover:shadow-md transition-shadow"
                 >
@@ -209,8 +185,8 @@ export default async function ChildSolutionPage({
             <h2 className="text-2xl font-bold mb-6">Related Articles</h2>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
               {relatedArticles.map((article: Types.ArticleType) => (
-                <Link 
-                  key={article._id} 
+                <Link
+                  key={article._id}
                   href={`/articles/${article.slug.current}`}
                   className="block border rounded-lg p-4 hover:shadow-md transition-shadow"
                 >

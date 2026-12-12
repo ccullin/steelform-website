@@ -2,7 +2,6 @@ import Link from 'next/link'
 
 type CallToActionVariant =
   | 'solution'
-  | 'solution-landing'
   | 'article'
   | 'project'
   | 'why-steelform'
@@ -25,12 +24,6 @@ const CTA_CONTENT: Record<CallToActionVariant, CTAContent> = {
     heading: 'Have a similar requirement in mind?',
     text: 'Contact us for a quote.',
     buttonText: 'Request a Quote',
-  },
-
-  'solution-landing': {
-    heading: 'Do you have a specific requirement?',
-    text: 'Whether it\'s repair, replacement, custom or urgent Steelform can help.',
-    buttonText: 'Contact Us',
   },
 
   article: {

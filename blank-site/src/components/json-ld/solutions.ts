@@ -1,5 +1,6 @@
 import { getGlobalSettings } from "@/lib/sanity/queries/globalSettingsQuery";
 import { resolveUrl } from "@/lib/seo";
+import { childSolutionPath, parentSolutionPath } from "@/lib/solution-paths";
 import type { JsonLdObject } from "@/components/json-ld";
 
 export interface ParentSolutionSchemaInput {
@@ -35,10 +36,6 @@ export interface BuildChildSolutionJsonLdInput {
   image?: string;
   categoryName?: string;
   providerName?: string;
-}
-
-function normalizeSlugSegment(slug: string): string {
-  return slug.replace(/^\/+|\/+$/g, "");
 }
 
 /** Service schema for the fabrication service described on a parent solution page. */
@@ -96,7 +93,6 @@ export async function buildParentSolutionJsonLd(
   input: BuildParentSolutionJsonLdInput
 ): Promise<JsonLdObject> {
   const settings = await getGlobalSettings().catch(() => undefined);
-  const cleanParentSlug = normalizeSlugSegment(input.parentSlug);
   const resolvedProviderName = input.providerName || settings?.businessName;
 
   return parentSolutionSchema({
@@ -104,7 +100,7 @@ export async function buildParentSolutionJsonLd(
     description: input.description,
     image: input.image,
     providerName: resolvedProviderName,
-    url: resolveUrl(`/solutions/${cleanParentSlug}`, settings?.siteUrl),
+    url: resolveUrl(parentSolutionPath(input.parentSlug), settings?.siteUrl),
   });
 }
 
@@ -116,8 +112,6 @@ export async function buildChildSolutionJsonLd(
   input: BuildChildSolutionJsonLdInput
 ): Promise<JsonLdObject> {
   const settings = await getGlobalSettings().catch(() => undefined);
-  const cleanParentSlug = normalizeSlugSegment(input.parentSlug);
-  const cleanChildSlug = normalizeSlugSegment(input.childSlug);
   const resolvedProviderName = input.providerName || settings?.businessName;
 
   return childSolutionSchema({
@@ -127,7 +121,7 @@ export async function buildChildSolutionJsonLd(
     categoryName: input.categoryName,
     providerName: resolvedProviderName,
     url: resolveUrl(
-      `/solutions/${cleanParentSlug}/${cleanChildSlug}`,
+      childSolutionPath(input.parentSlug, input.childSlug),
       settings?.siteUrl
     ),
   });

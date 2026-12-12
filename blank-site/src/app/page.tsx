@@ -7,6 +7,7 @@ import * as Types from '@/lib/sanity/types/types'
 import { notFound } from 'next/navigation'
 import Link from 'next/link'
 import { buildSeoWithGlobals } from '@/lib/seo'
+import { parentSolutionPath } from '@/lib/solution-paths'
 import WideContainer from '@/components/layout/WideContainer'
 
 // general metadata for the page, inserted by Next.js into the <head> of the page
@@ -75,10 +76,10 @@ export default async function HomePage() {
 
           {featuredSolutions && featuredSolutions.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-              {featuredSolutions.map((solution: Types.SolutionType) => (
-                <Link 
-                  key={solution._id} 
-                  href={`/solutions/${solution.slug.current}`}
+              {featuredSolutions.map((solution) => (
+                <Link
+                  key={solution._id}
+                  href={parentSolutionPath(solution.slug.current)}
                   className="block group"
                 >
                   <div className="bg-white rounded-xl shadow-md overflow-hidden hover:shadow-xl transition-shadow duration-300 border border-slate-100">
